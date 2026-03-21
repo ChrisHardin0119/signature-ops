@@ -191,21 +191,30 @@ function ActiveTaskCard({task,onPause,onAssist,onComplete,onAircraftChange,onCus
   );
 }
 
-// ─── SPLASH SCREEN ──────────────────────────────────────────────────────
-const SplashScreen=({onDone})=>{const[fade,setFade]=useState(false);useEffect(()=>{const t1=setTimeout(()=>setFade(true),1800);const t2=setTimeout(()=>onDone(),2400);return()=>{clearTimeout(t1);clearTimeout(t2)}},[]);return (
+// ─── DISCLAIMER TEXT ────────────────────────────────────────────────────
+const DISCL="This application is a non-production demonstration environment created for conceptual evaluation only. It is not connected to any live operational, dispatch, fueling, customer, or company systems. Any aircraft identifiers, schedules, assignments, checklists, fuel loads, or records displayed are fictitious, simulated, or illustrative only and must not be used for real-world operational decision-making. This demo does not contain or rely on internal company data, production records, or live system integrations.";
+
+// ─── SPLASH SCREEN (requires acknowledgment) ───────────────────────────
+const SplashScreen=({onDone})=>{const[fade,setFade]=useState(false);const dismiss=()=>{setFade(true);setTimeout(onDone,600)};return (
   <div style={{position:"fixed",inset:0,zIndex:9999,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",background:`linear-gradient(145deg, ${C.navyDeep} 0%, ${C.navy} 50%, ${C.navyDark} 100%)`,opacity:fade?0:1,transition:"opacity 0.6s ease-out",pointerEvents:fade?"none":"all"}}>
     <div style={{width:80,height:80,background:`linear-gradient(135deg,${C.navy},${C.gold})`,borderRadius:20,display:"flex",alignItems:"center",justifyContent:"center",fontWeight:800,fontSize:40,color:C.white,boxShadow:"0 8px 40px rgba(0,0,0,0.4)",marginBottom:24,animation:"splashPulse 1.5s ease-in-out infinite"}}>M</div>
     <div style={{fontSize:28,fontWeight:800,letterSpacing:6,color:C.white,textTransform:"uppercase",marginBottom:4}}>MissionBuilt</div>
-    <div style={{fontSize:14,color:C.gold,letterSpacing:8,textTransform:"uppercase",marginBottom:40}}>Deployments</div>
-    <div style={{display:"flex",gap:6}}>{[0,1,2].map(i=>(<div key={i} style={{width:8,height:8,borderRadius:"50%",background:C.gold,opacity:0.4,animation:`splashDot 1.2s ease-in-out ${i*0.2}s infinite`}}/>))}</div>
-    <div style={{position:"absolute",bottom:40,fontSize:11,color:"rgba(255,255,255,0.35)",textAlign:"center",maxWidth:500,padding:"0 24px",lineHeight:1.5}}>Simulation / Proof of Concept Only</div>
-    <style>{`@keyframes splashPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}@keyframes splashDot{0%,100%{opacity:0.3;transform:scale(0.8)}50%{opacity:1;transform:scale(1.2)}}`}</style>
+    <div style={{fontSize:14,color:C.gold,letterSpacing:8,textTransform:"uppercase",marginBottom:32}}>Deployments</div>
+    <div style={{background:"rgba(255,255,255,0.06)",border:"1px solid rgba(255,255,255,0.12)",borderRadius:12,padding:"20px 28px",maxWidth:560,margin:"0 24px 28px",textAlign:"center"}}>
+      <div style={{fontSize:13,fontWeight:700,color:C.gold,letterSpacing:2,textTransform:"uppercase",marginBottom:12}}>Simulation / Proof of Concept Only</div>
+      <div style={{fontSize:11,color:"rgba(255,255,255,0.55)",lineHeight:1.7}}>{DISCL}</div>
+    </div>
+    <button onClick={dismiss} style={{background:`linear-gradient(135deg,${C.gold},#D4A82A)`,color:C.navyDeep,border:"none",borderRadius:10,padding:"12px 36px",fontSize:14,fontWeight:700,cursor:"pointer",letterSpacing:1,textTransform:"uppercase",boxShadow:"0 4px 20px rgba(184,148,31,0.4)"}}>I Understand</button>
+    <style>{`@keyframes splashPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}`}</style>
   </div>)};
 
-// ─── FOOTER WATERMARK ───────────────────────────────────────────────────
-const FooterWatermark=()=>(<div style={{background:C.navyDeep,padding:"20px 24px",textAlign:"center",borderTop:`1px solid rgba(255,255,255,0.08)`}}>
-  <div style={{fontSize:10,fontWeight:700,color:"rgba(255,255,255,0.5)",letterSpacing:2,textTransform:"uppercase",marginBottom:8}}>Simulation / Proof of Concept Only</div>
-  <div style={{fontSize:9,color:"rgba(255,255,255,0.3)",lineHeight:1.6,maxWidth:640,margin:"0 auto"}}>This application is a non-production demonstration environment created for conceptual evaluation only. It is not connected to any live operational, dispatch, fueling, customer, or company systems. Any aircraft identifiers, schedules, assignments, checklists, fuel loads, or records displayed are fictitious, simulated, or illustrative only and must not be used for real-world operational decision-making. This demo does not contain or rely on internal company data, production records, or live system integrations.</div>
+// ─── PERSISTENT WATERMARK (always visible, non-blocking) ────────────────
+const PersistentWatermark=()=>(<div style={{position:"fixed",bottom:0,left:0,right:0,zIndex:100,pointerEvents:"none",display:"flex",justifyContent:"center",padding:"6px 16px",background:"linear-gradient(transparent, rgba(0,14,122,0.08) 40%, rgba(0,14,122,0.15))"}}>
+  <div style={{background:"rgba(0,16,82,0.88)",backdropFilter:"blur(8px)",borderRadius:"8px 8px 0 0",padding:"6px 20px",display:"flex",alignItems:"center",gap:8,boxShadow:"0 -2px 12px rgba(0,0,0,0.1)"}}>
+    <span style={{fontSize:9,fontWeight:700,color:"rgba(255,255,255,0.5)",letterSpacing:2,textTransform:"uppercase"}}>Simulation / Proof of Concept</span>
+    <span style={{width:1,height:10,background:"rgba(255,255,255,0.15)"}}/>
+    <span style={{fontSize:8,color:"rgba(255,255,255,0.35)"}}>Not connected to live systems — all data is fictitious</span>
+  </div>
 </div>);
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -774,7 +783,7 @@ export default function MissionBuiltOps(){
         </div>
       </div>
       {view==="dispatch"?<DV/>:<LTV/>}
-      <FooterWatermark/>
+      <PersistentWatermark/>
       <CLM/><GPSM/><TowM/><QAPickerM/><ShiftM/><DispMsgM/><AssistAlertM/>{view==="linetech"&&<AssignmentPopup/>}
       {toast&&<div style={{position:"fixed",bottom:80,left:"50%",transform:"translateX(-50%)",background:C.green,color:C.white,padding:"10px 20px",borderRadius:10,fontSize:13,fontWeight:600,zIndex:300,boxShadow:"0 4px 20px rgba(0,0,0,0.15)",display:"flex",alignItems:"center",gap:8}}><Icon name="check" size={16} color={C.white}/>{toast}</div>}
       {!splashDone&&<SplashScreen onDone={()=>setSplashDone(true)}/>}
