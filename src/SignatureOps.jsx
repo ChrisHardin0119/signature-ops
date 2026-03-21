@@ -27,13 +27,37 @@ const TOW_CHECKLIST = [
   { text: "Tow bar removed — aircraft secured", hasNA: false },
 ];
 
-const TF_OPTS=[{v:"arrival",l:"On Arrival"},{v:"departure",l:"Before Dep"},{v:"asap",l:"ASAP"},{v:"tonight",l:"Tonight"},{v:"before_1800",l:"Before 1800"},{v:"before_2000",l:"Before 2000"},{v:"no_rush",l:"No Rush"}];
+const TF_OPTS=[{v:"arrival",l:"On Arrival"},{v:"departure",l:"Before Dep"},{v:"asap",l:"ASAP"},{v:"tonight",l:"Tonight"},{v:"before_1800",l:"Before 1800"},{v:"before_2000",l:"Before 2000"},{v:"no_rush",l:"No Rush"},{v:"custom",l:"Custom Time"}];
 const STATUS={pending:{bg:C.bg,text:C.textMuted,dot:C.textMuted,l:"Pending"},claimed:{bg:C.blueBg,text:C.blue,dot:C.blue,l:"Claimed"},in_progress:{bg:C.amberBg,text:C.amber,dot:C.amber,l:"In Progress"},paused:{bg:C.orangeBg,text:C.orange,dot:C.orange,l:"Paused"},assist:{bg:C.redBg,text:C.red,dot:C.red,l:"Needs Assist"},complete:{bg:C.greenBg,text:C.green,dot:C.green,l:"Complete"}};
 const FS={inbound:{l:"Inbound",c:C.blue,bg:C.blueBg,i:"planeIn"},on_ramp:{l:"On Ramp",c:C.green,bg:C.greenBg,i:"plane"},departing:{l:"Departing",c:C.amber,bg:C.amberBg,i:"planeOut"},overnight:{l:"Overnight",c:C.purple,bg:C.purpleBg,i:"hangar"}};
 
-const TECHS=[{id:"lt1",name:"Marcus R.",ini:"MR",zone:"Line 1"},{id:"lt2",name:"Jake T.",ini:"JT",zone:"Hangar 1"},{id:"lt3",name:"Devon S.",ini:"DS",zone:"South Ramp"},{id:"lt4",name:"Brianna K.",ini:"BK",zone:"FBO/Terminal"},{id:"lt5",name:"Carlos M.",ini:"CM",zone:"Fuel Farm"}];
+const TECHS=[{id:"lt1",name:"Marcus R.",ini:"MR",zone:"North Ramp - Position 2"},{id:"lt2",name:"Jake T.",ini:"JT",zone:"Hangar 1 - Bay A"},{id:"lt3",name:"Devon S.",ini:"DS",zone:"South Ramp - Near Fuel Island"},{id:"lt4",name:"Brianna K.",ini:"BK",zone:"FBO Lobby / Terminal"},{id:"lt5",name:"Carlos M.",ini:"CM",zone:"Fuel Farm - Tank 3"}];
 
 const ALL_LOCATIONS=["L11","L12","L13","L14","L15","L21","L22","L23","L24","L25","L31","L32","L33","L34","L35","Heavy","South Ramp","Piston Pocket","Property Line","Hangar 1","Hangar 2"];
+
+const TOW_LOCATIONS=[
+  {v:"north_ramp_1",l:"North Ramp - Position 1"},
+  {v:"north_ramp_2",l:"North Ramp - Position 2"},
+  {v:"north_ramp_3",l:"North Ramp - Position 3"},
+  {v:"south_ramp_1",l:"South Ramp - Position 1"},
+  {v:"south_ramp_2",l:"South Ramp - Position 2"},
+  {v:"south_ramp_3",l:"South Ramp - Position 3"},
+  {v:"main_apron_a",l:"Main Apron - Row A"},
+  {v:"main_apron_b",l:"Main Apron - Row B"},
+  {v:"main_apron_c",l:"Main Apron - Row C"},
+  {v:"transient_east",l:"Transient Parking - East"},
+  {v:"transient_west",l:"Transient Parking - West"},
+  {v:"heavy_pad",l:"Heavy Aircraft Pad"},
+  {v:"fuel_island",l:"Fuel Island / Farm"},
+  {v:"wash_rack",l:"Wash Rack"},
+  {v:"run_up",l:"Run-Up Area"},
+  {v:"taxiway_alpha",l:"Taxiway Alpha Hold"},
+  {v:"fbo_front",l:"FBO Front Apron"},
+  {v:"maintenance",l:"Maintenance Area"},
+  {v:"hangar_1",l:"Hangar 1"},
+  {v:"hangar_2",l:"Hangar 2"},
+  {v:"hangar_3",l:"Hangar 3"},
+];
 
 const fmtLoc=c=>{if(!c)return"—";if(c.startsWith("L")&&c.length===3)return`Line ${c[1]} Spot ${c[2]}`;return c};
 
@@ -73,16 +97,16 @@ const QUICK_ACTIONS=[
     {id:"qa5",l:"GPU On",i:"gpu",c:C.green},
   ]},
   {cat:"Fuel",items:[
-    {id:"qa7",l:"Fuel Complete",i:"fuel",c:C.gold},
-    {id:"qa8",l:"Fuel Truck Staged",i:"truck",c:C.amber},
+    {id:"qa7",l:"Fuel Service",i:"fuel",c:C.gold},
+    {id:"qa8",l:"Fuel Truck Staging",i:"truck",c:C.amber},
     {id:"qa30",l:"Truck Top-Off",i:"truck",c:C.amber},
   ]},
   {cat:"Services",items:[
-    {id:"qa9",l:"Lav Done",i:"lav",c:C.blue},
-    {id:"qa11",l:"Windshield Done",i:"wash",c:C.blue},
-    {id:"qa12",l:"Coffee Delivered",i:"coffee",c:C.gold},
-    {id:"qa13",l:"Ice Delivered",i:"ice",c:C.green},
-    {id:"qa14",l:"Newspapers Delivered",i:"newspaper",c:C.textDim},
+    {id:"qa9",l:"Lav Service",i:"lav",c:C.blue},
+    {id:"qa11",l:"Windshield Wash",i:"wash",c:C.blue},
+    {id:"qa12",l:"Coffee Delivery",i:"coffee",c:C.gold},
+    {id:"qa13",l:"Ice Delivery",i:"ice",c:C.green},
+    {id:"qa14",l:"Newspaper Delivery",i:"newspaper",c:C.textDim},
   ]},
   {cat:"Ground Ops",items:[
     {id:"qa15",l:"Chocks & Cones",i:"cone",c:C.green},
@@ -110,7 +134,7 @@ const QUICK_ACTIONS=[
 
 // ─── HELPERS ───────────────────────────────────────────────────────────────
 const gt=id=>TECHS.find(t=>t.id===id);
-const gtl=tf=>TF_OPTS.find(o=>o.v===tf)?.l||tf;
+const gtl=tf=>{const opt=TF_OPTS.find(o=>o.v===tf);if(opt)return opt.l;if(/^\d{4}$/.test(tf))return tf;return tf};
 const cbs=(fl,st)=>fl.reduce((n,f)=>n+f.services.filter(s=>s.status===st).length,0);
 const fmtS=s=>{const m=Math.floor(s/60);return`${m}:${String(s%60).padStart(2,"0")}`};
 const getEl=sv=>{if(sv.status==="complete"||sv.paused)return sv.elapsed;if(sv.startedAt)return sv.elapsed+Math.floor((Date.now()-sv.startedAt)/1000);return 0};
@@ -137,7 +161,7 @@ function Drop({value,onChange,options,placeholder,disabled,style:sx}){
         <span style={{overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",color:sel?C.text:C.textMuted,fontSize:12}}>{sel?sel.l:placeholder||"Select..."}</span>
         <span style={{fontSize:8,color:C.textMuted,flexShrink:0}}>{open?"▲":"▼"}</span>
       </div>
-      {open&&<div style={{position:"absolute",top:"100%",left:0,right:0,marginTop:2,background:C.white,border:`1px solid ${C.border}`,borderRadius:8,boxShadow:"0 8px 24px rgba(0,0,0,0.12)",zIndex:999,maxHeight:220,overflowY:"auto",minWidth:"100%"}}>
+      {open&&<div style={{position:"absolute",top:"100%",left:0,marginTop:2,background:C.white,border:`1px solid ${C.border}`,borderRadius:8,boxShadow:"0 8px 24px rgba(0,0,0,0.12)",zIndex:999,maxHeight:220,overflowY:"auto",minWidth:"100%",width:"max-content",maxWidth:320}}>
         {options.map(o=>(
           <div key={o.v} onClick={()=>{onChange(o.v);setOpen(false)}} style={{padding:"7px 10px",fontSize:12,cursor:"pointer",color:o.v===value?C.navy:C.text,fontWeight:o.v===value?700:400,background:o.v===value?C.bg:"transparent",borderBottom:`1px solid ${C.borderLight}`,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}
             onMouseEnter={e=>{e.currentTarget.style.background=C.bg}}
@@ -209,8 +233,8 @@ const SplashScreen=({onDone})=>{const[fade,setFade]=useState(false);const dismis
   </div>)};
 
 // ─── PERSISTENT WATERMARK (always visible, non-blocking) ────────────────
-const PersistentWatermark=()=>(<div style={{position:"fixed",bottom:0,left:0,right:0,zIndex:100,pointerEvents:"none",display:"flex",justifyContent:"center",padding:"6px 16px",background:"linear-gradient(transparent, rgba(0,14,122,0.08) 40%, rgba(0,14,122,0.15))"}}>
-  <div style={{background:"rgba(0,16,82,0.88)",backdropFilter:"blur(8px)",borderRadius:"8px 8px 0 0",padding:"6px 20px",display:"flex",alignItems:"center",gap:8,boxShadow:"0 -2px 12px rgba(0,0,0,0.1)"}}>
+const PersistentWatermark=({bottomOffset=0})=>(<div style={{position:"fixed",bottom:bottomOffset,left:0,right:0,zIndex:48,pointerEvents:"none",display:"flex",justifyContent:"center",padding:"4px 16px",background:"linear-gradient(transparent, rgba(0,14,122,0.08) 40%, rgba(0,14,122,0.15))"}}>
+  <div style={{background:"rgba(0,16,82,0.88)",backdropFilter:"blur(8px)",borderRadius:"8px 8px 0 0",padding:"5px 20px",display:"flex",alignItems:"center",gap:8,boxShadow:"0 -2px 12px rgba(0,0,0,0.1)"}}>
     <span style={{fontSize:9,fontWeight:700,color:"rgba(255,255,255,0.5)",letterSpacing:2,textTransform:"uppercase"}}>Simulation / Proof of Concept</span>
     <span style={{width:1,height:10,background:"rgba(255,255,255,0.15)"}}/>
     <span style={{fontSize:8,color:"rgba(255,255,255,0.35)"}}>Not connected to live systems — all data is fictitious</span>
@@ -298,8 +322,9 @@ export default function MissionBuiltOps(){
   const removeTowWalker=(id)=>setTowWalkers(p=>p.filter(w=>w!==id));
   const addCustomWalker=()=>{if(towCustomWalker.trim()){setTowWalkers(p=>[...p,"custom:"+towCustomWalker.trim()]);setTowCustomWalker("")}};
   const simPhoto=()=>{const id=`photo_${Date.now()}`;setTowPhotos(p=>[...p,{id,name:`tow_photo_${p.length+1}.jpg`,time:new Date().toLocaleTimeString()}]);sToast("Photo captured")};
-  const startTow=()=>{const allReady=towChecks.every(c=>c.done||c.na);if(!allReady){sToast("Complete all checklist items first");return}setTowStarted(true);setTowStartTime(Date.now());const ac=flights.find(f=>f.id===towAircraft);addLog(`${gt(curTech).name} started tow — ${ac?.tail||"?"} from ${fmtLoc(towFrom)} → ${fmtLoc(towTo)}, ${towWalkers.length} wing walkers`);sToast("Tow started — timer running")};
-  const completeTow=()=>{const elapsed=Math.floor((Date.now()-(towStartTime||Date.now()))/1000);const ac=flights.find(f=>f.id===towAircraft);addLog(`${gt(curTech).name} completed tow — ${ac?.tail||"?"} → ${fmtLoc(towTo)} (${fmtS(elapsed)}) — ${towPhotos.length} photos`);sToast(`Tow complete — ${fmtS(elapsed)}`);resetTow();setTowOpen(false)};
+  const fmtTowLoc=v=>{const loc=TOW_LOCATIONS.find(l=>l.v===v);return loc?loc.l:v||"?"};
+  const startTow=()=>{const allReady=towChecks.every(c=>c.done||c.na);if(!allReady){sToast("Complete all checklist items first");return}setTowStarted(true);setTowStartTime(Date.now());const ac=flights.find(f=>f.id===towAircraft);addLog(`${gt(curTech).name} started tow — ${ac?.tail||"?"} from ${fmtTowLoc(towFrom)} → ${fmtTowLoc(towTo)}, ${towWalkers.length} wing walkers`);sToast("Tow started — timer running")};
+  const completeTow=()=>{const elapsed=Math.floor((Date.now()-(towStartTime||Date.now()))/1000);const ac=flights.find(f=>f.id===towAircraft);addLog(`${gt(curTech).name} completed tow — ${ac?.tail||"?"} → ${fmtTowLoc(towTo)} (${fmtS(elapsed)}) — ${towPhotos.length} photos`);sToast(`Tow complete — ${fmtS(elapsed)}`);resetTow();setTowOpen(false)};
 
   const flight=flights.find(f=>f.id===selFlight);
   const filtered=flights.filter(f=>{if(searchQ.trim()&&!`${f.tail} ${f.type} ${f.pilot} ${f.location}`.toLowerCase().includes(searchQ.toLowerCase().trim()))return false;if(filterSt!=="all"&&f.status!==filterSt)return false;return true});
@@ -352,11 +377,11 @@ export default function MissionBuiltOps(){
             </div>
             <div>
               <div style={{fontSize:10,fontWeight:700,textTransform:"uppercase",letterSpacing:1,color:C.textMuted,marginBottom:4}}>From</div>
-              <Drop value={towFrom} onChange={v=>setTowFrom(v)} options={ALL_LOCATIONS.map(l=>({v:l,l:fmtLoc(l)+" ("+l+")"}))} placeholder="Location..." disabled={towStarted} style={{width:"100%",padding:"8px"}}/>
+              <Drop value={towFrom} onChange={v=>setTowFrom(v)} options={TOW_LOCATIONS} placeholder="Location..." disabled={towStarted} style={{width:"100%",padding:"8px",minWidth:140}}/>
             </div>
             <div>
               <div style={{fontSize:10,fontWeight:700,textTransform:"uppercase",letterSpacing:1,color:C.textMuted,marginBottom:4}}>To</div>
-              <Drop value={towTo} onChange={v=>setTowTo(v)} options={ALL_LOCATIONS.map(l=>({v:l,l:fmtLoc(l)+" ("+l+")"}))} placeholder="Destination..." disabled={towStarted} style={{width:"100%",padding:"8px"}}/>
+              <Drop value={towTo} onChange={v=>setTowTo(v)} options={TOW_LOCATIONS} placeholder="Destination..." disabled={towStarted} style={{width:"100%",padding:"8px",minWidth:140}}/>
             </div>
           </div>
 
@@ -491,7 +516,7 @@ export default function MissionBuiltOps(){
                 <div style={{width:30,height:30,borderRadius:6,background:`${sT.color}12`,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}><Icon name={sT.icon} size={15} color={sT.color}/></div>
                 <div style={{flex:1,minWidth:0}}><div style={{fontSize:13,fontWeight:600,color:C.text}}>{sT.label}</div><SD s={svc}/></div>
                 <LiveTimer startedAt={svc.startedAt} elapsed={svc.elapsed} status={svc.status} paused={svc.paused}/>
-                <Drop value={svc.timeframe} onChange={v=>{upSvc(flight.id,svc.id,{timeframe:v});addLog(`Dispatch changed ${sT.label} timeframe → ${gtl(v)}`)}} options={TF_OPTS} style={{fontSize:10,minWidth:90}}/>
+                <Drop value={svc.timeframe} onChange={v=>{if(v==="custom"){const t=prompt("Enter military time (e.g. 1430, 0800):");if(t&&/^\d{4}$/.test(t.trim())){upSvc(flight.id,svc.id,{timeframe:t.trim()});addLog(`Dispatch changed ${sT.label} timeframe → ${t.trim()}`)}}else{upSvc(flight.id,svc.id,{timeframe:v});addLog(`Dispatch changed ${sT.label} timeframe → ${gtl(v)}`)}}} options={[...TF_OPTS,...(svc.timeframe&&/^\d{4}$/.test(svc.timeframe)&&!TF_OPTS.find(o=>o.v===svc.timeframe)?[{v:svc.timeframe,l:svc.timeframe}]:[])]} style={{fontSize:10,minWidth:90}}/>
                 <SB s={svc.status}/>
               </div>
               <div style={{display:"flex",alignItems:"center",gap:6,marginTop:6,flexWrap:"wrap"}}>
@@ -534,7 +559,7 @@ export default function MissionBuiltOps(){
       </div>
       <div style={{padding:"10px 14px",paddingBottom:activeQAs.length>0?300:80}}>
         {/* ASSIGNMENT BANNER */}
-        <AssignmentBanner/>
+        {AssignmentBanner()}
         {/* TASKS TAB */}
         {mTab==="tasks"&&<div>
           <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8}}>
@@ -782,9 +807,9 @@ export default function MissionBuiltOps(){
           <div style={{display:"flex",alignItems:"center",gap:6}}><div style={{width:8,height:8,borderRadius:"50%",background:C.green}}/><span style={{fontSize:12,color:C.green,fontWeight:600}}>LIVE</span></div>
         </div>
       </div>
-      {view==="dispatch"?<DV/>:<LTV/>}
-      <PersistentWatermark/>
-      <CLM/><GPSM/><TowM/><QAPickerM/><ShiftM/><DispMsgM/><AssistAlertM/>{view==="linetech"&&<AssignmentPopup/>}
+      {view==="dispatch"?DV():LTV()}
+      <PersistentWatermark bottomOffset={view==="linetech"?46:0}/>
+      {CLM()}{GPSM()}{TowM()}{QAPickerM()}{ShiftM()}{DispMsgM()}{AssistAlertM()}{view==="linetech"&&AssignmentPopup()}
       {toast&&<div style={{position:"fixed",bottom:80,left:"50%",transform:"translateX(-50%)",background:C.green,color:C.white,padding:"10px 20px",borderRadius:10,fontSize:13,fontWeight:600,zIndex:300,boxShadow:"0 4px 20px rgba(0,0,0,0.15)",display:"flex",alignItems:"center",gap:8}}><Icon name="check" size={16} color={C.white}/>{toast}</div>}
       {!splashDone&&<SplashScreen onDone={()=>setSplashDone(true)}/>}
     </div>);
