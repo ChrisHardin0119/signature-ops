@@ -245,6 +245,7 @@ const PersistentWatermark=({bottomOffset=0})=>(<div style={{position:"fixed",bot
 export default function MissionBuiltOps(){
   const[splashDone,setSplashDone]=useState(false);
   const[view,setView]=useState("dispatch");
+  const[sidebarOpen,setSidebarOpen]=useState(true);
   const[flights,setFlights]=useState(makeFlights);
   const[selFlight,setSelFlight]=useState("f1");
   const[mTab,setMTab]=useState("tasks");
@@ -368,20 +369,22 @@ export default function MissionBuiltOps(){
         </div>
 
         <div style={{padding:"14px 18px"}}>
-          {/* Aircraft / From / To */}
-          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:8,marginBottom:14}}>
+          {/* Aircraft / From / To — stacked vertically */}
+          <div style={{display:"flex",flexDirection:"column",gap:10,marginBottom:14}}>
             <div>
               <div style={{fontSize:10,fontWeight:700,textTransform:"uppercase",letterSpacing:1,color:C.textMuted,marginBottom:4}}>Aircraft</div>
               <Drop value={towAircraft} onChange={v=>setTowAircraft(v)} options={flights.map(f=>({v:f.id,l:f.tail+" — "+f.type}))} placeholder="Select tail..." disabled={towStarted} style={{width:"100%",padding:"8px"}}/>
               {!towStarted&&<input value={towCustomAC} onChange={e=>setTowCustomAC(e.target.value)} placeholder="or other tail number" style={{...sl2,width:"100%",marginTop:6,padding:"7px"}}/>}
             </div>
-            <div>
-              <div style={{fontSize:10,fontWeight:700,textTransform:"uppercase",letterSpacing:1,color:C.textMuted,marginBottom:4}}>From</div>
-              <Drop value={towFrom} onChange={v=>setTowFrom(v)} options={TOW_LOCATIONS} placeholder="Location..." disabled={towStarted} style={{width:"100%",padding:"8px",minWidth:140}}/>
-            </div>
-            <div>
-              <div style={{fontSize:10,fontWeight:700,textTransform:"uppercase",letterSpacing:1,color:C.textMuted,marginBottom:4}}>To</div>
-              <Drop value={towTo} onChange={v=>setTowTo(v)} options={TOW_LOCATIONS} placeholder="Destination..." disabled={towStarted} style={{width:"100%",padding:"8px",minWidth:140}}/>
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>
+              <div>
+                <div style={{fontSize:10,fontWeight:700,textTransform:"uppercase",letterSpacing:1,color:C.textMuted,marginBottom:4}}>From</div>
+                <Drop value={towFrom} onChange={v=>setTowFrom(v)} options={TOW_LOCATIONS} placeholder="Location..." disabled={towStarted} style={{width:"100%",padding:"8px"}}/>
+              </div>
+              <div>
+                <div style={{fontSize:10,fontWeight:700,textTransform:"uppercase",letterSpacing:1,color:C.textMuted,marginBottom:4}}>To</div>
+                <Drop value={towTo} onChange={v=>setTowTo(v)} options={TOW_LOCATIONS} placeholder="Destination..." disabled={towStarted} style={{width:"100%",padding:"8px"}}/>
+              </div>
             </div>
           </div>
 
@@ -474,14 +477,19 @@ export default function MissionBuiltOps(){
         <div style={{position:"relative"}}><input placeholder="Search..." value={searchQ} onChange={e=>setSearchQ(e.target.value)} style={{...sl2,width:120,padding:"6px 10px 6px 28px",background:C.bg}}/><Icon name="search" size={13} color={C.textMuted} style={{position:"absolute",left:8,top:8}}/></div>
         <Drop value={filterSt} onChange={v=>setFilterSt(v)} options={[{v:"all",l:"All"},{v:"inbound",l:"Inbound"},{v:"on_ramp",l:"On Ramp"},{v:"departing",l:"Departing"},{v:"overnight",l:"Overnight"}]}/>
       </div>
-      <div style={{display:"flex",height:"calc(100vh - 115px)"}}>
-        <div style={{width:310,borderRight:`1px solid ${C.border}`,overflowY:"auto",background:C.white}}>
-          <div style={{display:"flex",borderBottom:`1px solid ${C.borderLight}`}}>
+      <div style={{display:"flex",height:"calc(100vh - 115px)",position:"relative"}}>
+        {/* Sidebar toggle button (mobile) */}
+        {!sidebarOpen&&<button onClick={()=>setSidebarOpen(true)} style={{position:"absolute",top:8,left:8,zIndex:60,background:C.navy,color:C.white,border:"none",borderRadius:8,padding:"8px 12px",fontSize:11,fontWeight:700,cursor:"pointer",boxShadow:"0 2px 12px rgba(0,0,0,0.2)",display:"flex",alignItems:"center",gap:5}}><Icon name="list" size={14} color={C.white}/>Aircraft ({filtered.length})</button>}
+        {/* Sidebar overlay backdrop on mobile */}
+        {sidebarOpen&&<div onClick={()=>setSidebarOpen(false)} style={{display:"none",position:"fixed",inset:0,background:"rgba(0,0,0,0.3)",zIndex:54}} className="sb-backdrop"/>}
+        <div style={{width:310,minWidth:310,borderRight:`1px solid ${C.border}`,overflowY:"auto",background:C.white,zIndex:55,transition:"transform 0.25s ease",transform:sidebarOpen?"translateX(0)":"translateX(-100%)",position:sidebarOpen?"relative":"absolute",top:0,bottom:0,left:0,boxShadow:sidebarOpen?"2px 0 12px rgba(0,0,0,0.08)":"none"}}>
+          <div style={{display:"flex",borderBottom:`1px solid ${C.borderLight}`,alignItems:"center"}}>
             {[{t:"services",l:`Flights (${filtered.length})`},{t:"hangar",l:`Hangar (${hangarQ.length})`}].map(tb=>(
               <button key={tb.t} onClick={()=>setDispTab(tb.t)} style={{flex:1,padding:"9px",fontSize:10,fontWeight:700,textTransform:"uppercase",letterSpacing:1,color:dispTab===tb.t?C.navy:C.textMuted,background:dispTab===tb.t?C.bg:C.white,border:"none",borderBottom:dispTab===tb.t?`2px solid ${C.navy}`:"2px solid transparent",cursor:"pointer"}}>{tb.l}</button>))}
+            <button onClick={()=>setSidebarOpen(false)} style={{background:"none",border:"none",cursor:"pointer",padding:"6px 10px",flexShrink:0}}><Icon name="x" size={16} color={C.textMuted}/></button>
           </div>
           {dispTab==="services"&&filtered.map(f=>{const fs=FS[f.status];const done=f.services.filter(s=>s.status==="complete").length;const total=f.services.length;const hasA=f.services.some(s=>s.status==="assist");return(
-            <div key={f.id} onClick={()=>setSelFlight(f.id)} style={{padding:"11px 14px",cursor:"pointer",borderBottom:`1px solid ${C.borderLight}`,borderLeft:selFlight===f.id?`3px solid ${C.navy}`:"3px solid transparent",background:hasA?C.redBg:selFlight===f.id?C.bg:C.white}}>
+            <div key={f.id} onClick={()=>{setSelFlight(f.id);if(window.innerWidth<768)setSidebarOpen(false)}} style={{padding:"11px 14px",cursor:"pointer",borderBottom:`1px solid ${C.borderLight}`,borderLeft:selFlight===f.id?`3px solid ${C.navy}`:"3px solid transparent",background:hasA?C.redBg:selFlight===f.id?C.bg:C.white}}>
               <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}><span style={{fontSize:15,fontWeight:700,letterSpacing:1,color:C.text}}>{f.tail}</span><div style={{display:"flex",gap:3}}>{hasA&&<span style={bdg(C.redBg,C.red)}>!</span>}<span style={bdg(fs.bg,fs.c)}><Icon name={fs.i} size={10} color={fs.c}/>{fs.l}</span></div></div>
               <div style={{fontSize:11,color:C.textDim,marginTop:1}}>{f.type}</div>
               <div style={{display:"flex",gap:8,marginTop:4,fontSize:10,color:C.textDim,flexWrap:"wrap"}}><span><b>{f.status==="inbound"?"ETA":"ARR"}</b> {f.eta}</span><span>{f.location}</span><span>{f.pax}P</span><span><b>DEP</b> {f.depDate} {f.depTime}</span></div>
@@ -812,5 +820,6 @@ export default function MissionBuiltOps(){
       {CLM()}{GPSM()}{TowM()}{QAPickerM()}{ShiftM()}{DispMsgM()}{AssistAlertM()}{view==="linetech"&&AssignmentPopup()}
       {toast&&<div style={{position:"fixed",bottom:80,left:"50%",transform:"translateX(-50%)",background:C.green,color:C.white,padding:"10px 20px",borderRadius:10,fontSize:13,fontWeight:600,zIndex:300,boxShadow:"0 4px 20px rgba(0,0,0,0.15)",display:"flex",alignItems:"center",gap:8}}><Icon name="check" size={16} color={C.white}/>{toast}</div>}
       {!splashDone&&<SplashScreen onDone={()=>setSplashDone(true)}/>}
+      <style>{`@media(max-width:768px){.sb-backdrop{display:block!important}}`}</style>
     </div>);
 }
