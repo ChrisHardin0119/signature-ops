@@ -1,11 +1,11 @@
 {
-  "name": "Signature Ops Platform",
-  "short_name": "SigOps",
+  "name": "MissionBuilt Deployments",
+  "short_name": "MissionBuilt",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0018C7",
   "theme_color": "#0018C7",
-  "description": "Signature Aviation FBO Operations Platform",
+  "description": "MissionBuilt Deployments — FBO Operations Platform",
   "icons": [
     {
       "src": "/icon-192.png",

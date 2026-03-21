@@ -1,11 +1,11 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 
 // ═══════════════════════════════════════════════════════════════════════════
-// SIGNATURE AVIATION OPS PLATFORM — v6.1
+// MISSIONBUILT DEPLOYMENTS — v6.1
 // Full FBO ops: towing workflow, ramp tasks, expanded quick actions, checklists, timers, GPS
 // ═══════════════════════════════════════════════════════════════════════════
 
-const C={navy:"#0018C7",navyDark:"#000E7A",navyDeep:"#001052",bg:"#F4F6F9",white:"#FFFFFF",card:"#FFFFFF",border:"#E2E7EF",borderLight:"#EEF1F6",gold:"#B8941F",goldBg:"#FDF8E8",text:"#1A2035",textDim:"#5A6478",textMuted:"#8C95A8",green:"#16A34A",greenBg:"#ECFDF5",amber:"#D97706",amberBg:"#FFFBEB",red:"#DC2626",redBg:"#FEF2F2",blue:"#2563EB",blueBg:"#EFF6FF",purple:"#7C3AED",purpleBg:"#F5F3FF",orange:"#EA580C",orangeBg:"#FFF7ED"};
+const C={navy:"#0018C7",navyDark:"#000E7A",navyDeep:"#001052",bg:"#ECEEF2",white:"#F7F7F9",card:"#F7F7F9",border:"#DDE1EA",borderLight:"#E8EBF0",gold:"#B8941F",goldBg:"#FDF8E8",text:"#1A2035",textDim:"#5A6478",textMuted:"#8C95A8",green:"#16A34A",greenBg:"#ECFDF5",amber:"#D97706",amberBg:"#FFFBEB",red:"#DC2626",redBg:"#FEF2F2",blue:"#2563EB",blueBg:"#EFF6FF",purple:"#7C3AED",purpleBg:"#F5F3FF",orange:"#EA580C",orangeBg:"#FFF7ED"};
 
 const Icon=({name,size=18,color=C.textDim,style:sx,...p})=>{const d={fuel:"M3 3h12v13H3V3zm2-2v2m8 0V1m2 5h2v6h-2l-1 3H4l-1-3H1V6h2m4 4h4",lav:"M12 2a3 3 0 00-3 3v3H7V5a5 5 0 0110 0v3h-2V5a3 3 0 00-3-3zM5 10h14l-1 10H6L5 10z",gpu:"M2 7h4v10H2V7zm6-4h4v14H8V3zm6 2h4v12h-4V5zM1 17h22",water:"M12 2L6 12a6 6 0 1012 0L12 2z",hangar:"M2 20V8l10-6 10 6v12M6 20v-6h4v6m4 0v-8h4v8",ice:"M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07",coffee:"M18 8h2a2 2 0 010 4h-2M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8zm0-4h16",newspaper:"M4 2h12a2 2 0 012 2v16a2 2 0 01-2 2H8a2 2 0 01-2-2V4a2 2 0 00-2-2zm0 0a2 2 0 00-2 2v14a2 2 0 002 2m2-14h8m-8 4h8m-8 4h4",wash:"M12 2v4M4 8l2 2m12-2l-2 2M3 14h18M5 18h14M7 22h10",tow:"M5 17a2 2 0 100-4 2 2 0 000 4zm10 0a2 2 0 100-4 2 2 0 000 4zM3 15h2m10 0h2m-7 0V9m-4 0h8l2-4H6l2 4",marshal:"M12 2a3 3 0 110 6 3 3 0 010-6zm-4 8h8l1 12H7l1-12zm3-1v13m2-13v13",plane:"M21 16v-2l-8-5V3.5A1.5 1.5 0 0011.5 2 1.5 1.5 0 0010 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z",planeIn:"M2 12h6m-2-2l2 2-2 2M21 16v-2l-8-5V3.5A1.5 1.5 0 0011.5 2 1.5 1.5 0 0010 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z",planeOut:"M16 12h6m-2-2l2 2-2 2M21 16v-2l-8-5V3.5A1.5 1.5 0 0011.5 2 1.5 1.5 0 0010 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z",clock:"M12 2a10 10 0 100 20 10 10 0 000-20zm0 4v6l4 2",user:"M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 3a4 4 0 110 8 4 4 0 010-8z",check:"M20 6L9 17l-5-5",search:"M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z",star:"M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z",grid:"M3 3h7v7H3V3zm11 0h7v7h-7V3zM3 14h7v7H3v-7zm11 0h7v7h-7v-7z",list:"M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01",zap:"M13 2L3 14h9l-1 8 10-12h-9l1-8z",car:"M5 17a2 2 0 100-4 2 2 0 000 4zm10 0a2 2 0 100-4 2 2 0 000 4zM3 11l2-6h14l2 6M3 11h18v4H3v-4z",plus:"M12 5v14M5 12h14",pause:"M6 4h4v16H6V4zm8 0h4v16h-4V4z",play:"M5 3l14 9-14 9V3z",helpCircle:"M12 2a10 10 0 100 20 10 10 0 000-20zm0 14h.01M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3",mapPin:"M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 1118 0z M12 7a3 3 0 100 6 3 3 0 000-6z",x:"M18 6L6 18M6 6l12 12",alert:"M12 2L2 22h20L12 2zm0 7v5m0 3h.01",clipboard:"M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2M9 2h6a1 1 0 011 1v1a1 1 0 01-1 1H9a1 1 0 01-1-1V3a1 1 0 011-1z",timer:"M12 2v4m0 12v4M2 12h4m12 0h4M12 8a4 4 0 100 8 4 4 0 000-8z",chevUp:"M18 15l-6-6-6 6",chevDown:"M6 9l6 6 6-6",settings:"M12 15a3 3 0 100-6 3 3 0 000 6z",camera:"M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2zM12 17a5 5 0 100-10 5 5 0 000 10z",image:"M21 15l-5-5L5 21M3 3h18v18H3V3zm5 5a2 2 0 100-4 2 2 0 000 4z",truck:"M1 3h15v13H1V3zm15 8h4l3 3v5h-7v-8zM5.5 21a2.5 2.5 0 100-5 2.5 2.5 0 000 5zm11 0a2.5 2.5 0 100-5 2.5 2.5 0 000 5z",broom:"M12 2v8m-4 2l4-2 4 2-1 3H9l-1-3zm-2 5h8l1 7c0 1-2 2-5 2s-5-1-5-2l1-7z",trash2:"M3 6h18M8 6V4h8v2m-9 0v12h10V6",gate:"M3 3v18m18-18v18M7 12h10M3 8h4m10 0h4M3 16h4m10 0h4",cone:"M12 2l6 16H6L12 2zM4 22h16"};return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" style={sx} {...p}><path d={d[name]||d.plane}/></svg>};
 
@@ -44,21 +44,21 @@ const mkS=(id,type,detail,tf,st,as,ex={})=>({id,type,detail,timeframe:tf,status:
 ...ex});
 
 const makeFlights=()=>[
-  {id:"f1",tail:"N523CP",type:"Gulfstream G650",status:"inbound",eta:"1430",location:"L23",pilot:"Capt. Reynolds",pax:6,depDate:"21 MAR",depTime:"0800",onlineTime:"0745",tailwins:"Gold",notes:"VIP client — 3rd visit this month",hangarReq:true,hangarPriority:1,
+  {id:"f1",tail:"N523CP",type:"Gulfstream G650",status:"inbound",eta:"1430",location:"L23",pilot:"Capt. Reynolds",pax:6,depDate:"21 MAR",depTime:"0800",onlineTime:"0745",loyalty:"Gold",notes:"VIP client — 3rd visit this month",hangarReq:true,hangarPriority:1,
     services:[mkS("s1","fuel","750 gal, +FSII","arrival","pending",null,{fuelAmt:"750 gal",fsii:"+FSII"}),mkS("s2","lav","Dump & Fill — 3 gal back in","arrival","pending",null,{lavMode:"dump_fill",lavBackIn:"3"}),mkS("s3","gpu","GPU on at 1430","arrival","pending",null,{gpuTime:"1430"}),mkS("s4","water","Top off potable","tonight","pending",null),mkS("s5","ice","Ice + 6 waters + fruit tray","departure","pending",null),mkS("s6","hangar","Hangar 1 — overnight","tonight","pending",null),mkS("s37","marshal_in","Marshal to L23","arrival","pending",null),mkS("s38","terminal_ride","6 PAX to terminal","arrival","pending",null)]},
-  {id:"f2",tail:"N891TH",type:"Bombardier Global 7500",status:"on_ramp",eta:"1115",location:"L11",pilot:"Capt. Okonkwo",pax:4,depDate:"20 MAR",depTime:"1800",onlineTime:"1745",tailwins:"Platinum",notes:"BRAVO member — fuel discount",hangarReq:false,hangarPriority:0,
+  {id:"f2",tail:"N891TH",type:"Bombardier Global 7500",status:"on_ramp",eta:"1115",location:"L11",pilot:"Capt. Okonkwo",pax:4,depDate:"20 MAR",depTime:"1800",onlineTime:"1745",loyalty:"Platinum",notes:"Loyalty member — fuel discount",hangarReq:false,hangarPriority:0,
     services:[mkS("s7","fuel","Top Off, +FSII","asap","in_progress","lt1",{fuelAmt:"Top Off",fsii:"+FSII"}),mkS("s8","lav","Dump only","arrival","complete","lt3",{lavMode:"dump",lavBackIn:null}),mkS("s9","coffee","Fresh coffee to cabin","asap","claimed","lt4"),mkS("s10","wash","Windshield wash","before_1800","pending",null),mkS("s11","newspaper","WSJ, FT, local","departure","pending",null)]},
-  {id:"f3",tail:"N456WR",type:"Cessna Citation X",status:"departing",eta:"1200",location:"L35",pilot:"Capt. Walsh",pax:2,depDate:"20 MAR",depTime:"1600",onlineTime:"1545",tailwins:"Silver",notes:"Depart ASAP — crew in lounge",hangarReq:false,hangarPriority:0,
+  {id:"f3",tail:"N456WR",type:"Cessna Citation X",status:"departing",eta:"1200",location:"L35",pilot:"Capt. Walsh",pax:2,depDate:"20 MAR",depTime:"1600",onlineTime:"1545",loyalty:"Silver",notes:"Depart ASAP — crew in lounge",hangarReq:false,hangarPriority:0,
     services:[mkS("s12","fuel","Panel Set, -FSII","asap","complete","lt2",{fuelAmt:"Panel Set",fsii:"-FSII"}),mkS("s13","lav","Dump & Fill — 1 gal","departure","complete","lt3",{lavMode:"dump_fill",lavBackIn:"1"}),mkS("s14","tow","Tow Hangar 2 → L35","asap","in_progress","lt5"),mkS("s39","marshal_out","Marshal out","departure","pending",null),mkS("s40","terminal_ride","2 PAX from terminal","departure","complete","lt4")]},
-  {id:"f4",tail:"N172KL",type:"Dassault Falcon 8X",status:"inbound",eta:"1545",location:"L21",pilot:"Capt. Dubois",pax:8,depDate:"23 MAR",depTime:"1000",onlineTime:"0945",tailwins:"Gold",notes:"International — customs",hangarReq:true,hangarPriority:2,
+  {id:"f4",tail:"N172KL",type:"Dassault Falcon 8X",status:"inbound",eta:"1545",location:"L21",pilot:"Capt. Dubois",pax:8,depDate:"23 MAR",depTime:"1000",onlineTime:"0945",loyalty:"Gold",notes:"International — customs",hangarReq:true,hangarPriority:2,
     services:[mkS("s15","fuel","900 gal, +FSII","arrival","pending",null,{fuelAmt:"900 gal",fsii:"+FSII"}),mkS("s16","lav","Dump & Fill — 4 gal","arrival","pending",null,{lavMode:"dump_fill",lavBackIn:"4"}),mkS("s17","gpu","GPU 1545 — APU issue","arrival","pending",null,{gpuTime:"1545"}),mkS("s18","water","Full potable","arrival","pending",null),mkS("s19","ice","Ice, 8 waters, snacks","tonight","pending",null),mkS("s20","coffee","Espresso","tonight","pending",null),mkS("s21","hangar","Hangar 1 — 3 nights","tonight","pending",null),mkS("s41","marshal_in","Marshal to L21","arrival","pending",null),mkS("s42","terminal_ride","8 PAX — customs","arrival","pending",null)]},
-  {id:"f5",tail:"N334JP",type:"Embraer Phenom 300",status:"overnight",eta:"0930",location:"Hangar 2",pilot:"Capt. Park",pax:3,depDate:"22 MAR",depTime:"1100",onlineTime:"1045",tailwins:"None",notes:"Extended stay",hangarReq:false,hangarPriority:0,
+  {id:"f5",tail:"N334JP",type:"Embraer Phenom 300",status:"overnight",eta:"0930",location:"Hangar 2",pilot:"Capt. Park",pax:3,depDate:"22 MAR",depTime:"1100",onlineTime:"1045",loyalty:"None",notes:"Extended stay",hangarReq:false,hangarPriority:0,
     services:[mkS("s22","fuel","Top Off, -FSII","before_1800","claimed","lt2",{fuelAmt:"Top Off",fsii:"-FSII"}),mkS("s23","hangar","Hangar 2 — extended","no_rush","complete","lt1"),mkS("s24","wash","Full wash","before_2000","pending",null)]},
-  {id:"f6",tail:"N778AM",type:"Pilatus PC-24",status:"departing",eta:"1700",location:"L32",pilot:"Capt. Mendez",pax:2,depDate:"20 MAR",depTime:"1730",onlineTime:"1715",tailwins:"Gold",notes:"Quick turn — 45 min max",hangarReq:false,hangarPriority:0,
+  {id:"f6",tail:"N778AM",type:"Pilatus PC-24",status:"departing",eta:"1700",location:"L32",pilot:"Capt. Mendez",pax:2,depDate:"20 MAR",depTime:"1730",onlineTime:"1715",loyalty:"Gold",notes:"Quick turn — 45 min max",hangarReq:false,hangarPriority:0,
     services:[mkS("s25","fuel","350 gal, +FSII","asap","in_progress","lt5",{fuelAmt:"350 gal",fsii:"+FSII"}),mkS("s26","lav","Dump only — if time","departure","pending",null,{lavMode:"dump",lavBackIn:null}),mkS("s27","ice","2 bags ice + waters","asap","claimed","lt4"),mkS("s43","marshal_out","Marshal out","departure","pending",null)]},
-  {id:"f7",tail:"N205RC",type:"Hawker 800XP",status:"inbound",eta:"1615",location:"Heavy",pilot:"Capt. Chen",pax:5,depDate:"21 MAR",depTime:"1400",onlineTime:"1345",tailwins:"Silver",notes:"First visit — great impression",hangarReq:true,hangarPriority:3,
+  {id:"f7",tail:"N205RC",type:"Hawker 800XP",status:"inbound",eta:"1615",location:"Heavy",pilot:"Capt. Chen",pax:5,depDate:"21 MAR",depTime:"1400",onlineTime:"1345",loyalty:"Silver",notes:"First visit — great impression",hangarReq:true,hangarPriority:3,
     services:[mkS("s28","fuel","600 gal, -FSII","arrival","pending",null,{fuelAmt:"600 gal",fsii:"-FSII"}),mkS("s29","lav","Dump & Fill — 2 gal","arrival","pending",null,{lavMode:"dump_fill",lavBackIn:"2"}),mkS("s30","gpu","GPU 1615","arrival","pending",null,{gpuTime:"1615"}),mkS("s31","coffee","Coffee + snacks","arrival","pending",null),mkS("s32","wash","Windshield wash","tonight","pending",null),mkS("s44","marshal_in","Marshal to Heavy","arrival","pending",null),mkS("s45","terminal_ride","5 PAX to terminal","arrival","pending",null)]},
-  {id:"f8",tail:"N610BV",type:"Challenger 350",status:"on_ramp",eta:"1245",location:"L14",pilot:"Capt. Brooks",pax:6,depDate:"21 MAR",depTime:"0900",onlineTime:"0845",tailwins:"Platinum",notes:"Resident Premier — home pricing",hangarReq:true,hangarPriority:4,
+  {id:"f8",tail:"N610BV",type:"Challenger 350",status:"on_ramp",eta:"1245",location:"L14",pilot:"Capt. Brooks",pax:6,depDate:"21 MAR",depTime:"0900",onlineTime:"0845",loyalty:"Platinum",notes:"Resident Premier — home pricing",hangarReq:true,hangarPriority:4,
     services:[mkS("s33","fuel","Top Off, +FSII — Resident","before_1800","pending",null,{fuelAmt:"Top Off",fsii:"+FSII"}),mkS("s34","lav","Dump only","asap","complete","lt1",{lavMode:"dump",lavBackIn:null}),mkS("s35","water","Potable top off","before_1800","in_progress","lt3"),mkS("s36","hangar","Hangar 2 — overnight","tonight","pending",null),mkS("s46","newspaper","WSJ + USA Today","departure","pending",null)]},
 ];
 
@@ -191,8 +191,26 @@ function ActiveTaskCard({task,onPause,onAssist,onComplete,onAircraftChange,onCus
   );
 }
 
+// ─── SPLASH SCREEN ──────────────────────────────────────────────────────
+const SplashScreen=({onDone})=>{const[fade,setFade]=useState(false);useEffect(()=>{const t1=setTimeout(()=>setFade(true),1800);const t2=setTimeout(()=>onDone(),2400);return()=>{clearTimeout(t1);clearTimeout(t2)}},[]);return (
+  <div style={{position:"fixed",inset:0,zIndex:9999,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",background:`linear-gradient(145deg, ${C.navyDeep} 0%, ${C.navy} 50%, ${C.navyDark} 100%)`,opacity:fade?0:1,transition:"opacity 0.6s ease-out",pointerEvents:fade?"none":"all"}}>
+    <div style={{width:80,height:80,background:`linear-gradient(135deg,${C.navy},${C.gold})`,borderRadius:20,display:"flex",alignItems:"center",justifyContent:"center",fontWeight:800,fontSize:40,color:C.white,boxShadow:"0 8px 40px rgba(0,0,0,0.4)",marginBottom:24,animation:"splashPulse 1.5s ease-in-out infinite"}}>M</div>
+    <div style={{fontSize:28,fontWeight:800,letterSpacing:6,color:C.white,textTransform:"uppercase",marginBottom:4}}>MissionBuilt</div>
+    <div style={{fontSize:14,color:C.gold,letterSpacing:8,textTransform:"uppercase",marginBottom:40}}>Deployments</div>
+    <div style={{display:"flex",gap:6}}>{[0,1,2].map(i=>(<div key={i} style={{width:8,height:8,borderRadius:"50%",background:C.gold,opacity:0.4,animation:`splashDot 1.2s ease-in-out ${i*0.2}s infinite`}}/>))}</div>
+    <div style={{position:"absolute",bottom:40,fontSize:11,color:"rgba(255,255,255,0.35)",textAlign:"center",maxWidth:500,padding:"0 24px",lineHeight:1.5}}>Simulation / Proof of Concept Only</div>
+    <style>{`@keyframes splashPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}@keyframes splashDot{0%,100%{opacity:0.3;transform:scale(0.8)}50%{opacity:1;transform:scale(1.2)}}`}</style>
+  </div>)};
+
+// ─── FOOTER WATERMARK ───────────────────────────────────────────────────
+const FooterWatermark=()=>(<div style={{background:C.navyDeep,padding:"20px 24px",textAlign:"center",borderTop:`1px solid rgba(255,255,255,0.08)`}}>
+  <div style={{fontSize:10,fontWeight:700,color:"rgba(255,255,255,0.5)",letterSpacing:2,textTransform:"uppercase",marginBottom:8}}>Simulation / Proof of Concept Only</div>
+  <div style={{fontSize:9,color:"rgba(255,255,255,0.3)",lineHeight:1.6,maxWidth:640,margin:"0 auto"}}>This application is a non-production demonstration environment created for conceptual evaluation only. It is not connected to any live operational, dispatch, fueling, customer, or company systems. Any aircraft identifiers, schedules, assignments, checklists, fuel loads, or records displayed are fictitious, simulated, or illustrative only and must not be used for real-world operational decision-making. This demo does not contain or rely on internal company data, production records, or live system integrations.</div>
+</div>);
+
 // ═══════════════════════════════════════════════════════════════════════════
-export default function SignatureOps(){
+export default function MissionBuiltOps(){
+  const[splashDone,setSplashDone]=useState(false);
   const[view,setView]=useState("dispatch");
   const[flights,setFlights]=useState(makeFlights);
   const[selFlight,setSelFlight]=useState("f1");
@@ -448,7 +466,7 @@ export default function SignatureOps(){
           <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:14,flexWrap:"wrap"}}>
             <span style={{fontSize:24,fontWeight:800,letterSpacing:2,color:C.text}}>{flight.tail}</span>
             <span style={bdg(FS[flight.status].bg,FS[flight.status].c)}><Icon name={FS[flight.status].i} size={12} color={FS[flight.status].c}/>{FS[flight.status].l}</span>
-            {flight.tailwins!=="None"&&<span style={bdg(C.goldBg,C.gold)}><Icon name="star" size={10} color={C.gold}/>{flight.tailwins}</span>}
+            {flight.loyalty!=="None"&&<span style={bdg(C.goldBg,C.gold)}><Icon name="star" size={10} color={C.gold}/>{flight.loyalty}</span>}
             <span style={{fontSize:12,color:C.textDim}}>{flight.type}</span>
           </div>
           <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit, minmax(110px, 1fr))",gap:8,marginBottom:14}}>
@@ -493,12 +511,12 @@ export default function SignatureOps(){
     </div>);
 
   // ═════════════════════════════════════════════════════════════════════════
-  // LINE TECH VIEW
+  // RAMP OPERATOR VIEW
   // ═════════════════════════════════════════════════════════════════════════
   const LTV=()=>(
     <div style={{maxWidth:480,margin:"0 auto",background:C.bg,minHeight:"100vh"}}>
       <div style={{background:C.white,padding:"12px 16px",display:"flex",alignItems:"center",justifyContent:"space-between",borderBottom:`1px solid ${C.border}`,position:"sticky",top:0,zIndex:50}}>
-        <div><div style={{fontSize:14,fontWeight:700,color:C.navy,letterSpacing:1}}>SIGNATURE OPS</div><div style={{fontSize:10,color:C.gold,letterSpacing:2}}>LINE TECH</div></div>
+        <div><div style={{fontSize:14,fontWeight:700,color:C.navy,letterSpacing:1}}>MISSIONBUILT</div><div style={{fontSize:10,color:C.gold,letterSpacing:2}}>RAMP OPERATOR</div></div>
         <div style={{display:"flex",alignItems:"center",gap:6}}>
           <button style={{...btSm(C.bg,C.navy),border:`1px solid ${C.border}`}} onClick={()=>setGpsOpen(true)}><Icon name="mapPin" size={12} color={C.navy}/></button>
           <Drop value={curTech} onChange={v=>setCurTech(v)} options={TECHS.map(t=>({v:t.id,l:t.name}))} style={{fontSize:11}}/>
@@ -747,16 +765,18 @@ export default function SignatureOps(){
   return (
     <div style={{fontFamily:"'Inter','Segoe UI',system-ui,sans-serif",background:C.bg,color:C.text,minHeight:"100vh",fontSize:14}}>
       <div style={{background:C.white,borderBottom:`1px solid ${C.border}`,padding:"10px 24px",display:"flex",alignItems:"center",justifyContent:"space-between",position:"sticky",top:0,zIndex:50}}>
-        <div style={{display:"flex",alignItems:"center",gap:12}}><div style={{width:36,height:36,background:`linear-gradient(135deg,${C.navy},${C.gold})`,borderRadius:8,display:"flex",alignItems:"center",justifyContent:"center",fontWeight:800,fontSize:18,color:C.white}}>S</div><div><div style={{fontSize:15,fontWeight:700,letterSpacing:2,color:C.navy,textTransform:"uppercase"}}>Signature</div><div style={{fontSize:10,color:C.gold,letterSpacing:3,textTransform:"uppercase",marginTop:-2}}>Operations Platform</div></div></div>
+        <div style={{display:"flex",alignItems:"center",gap:12}}><div style={{width:36,height:36,background:`linear-gradient(135deg,${C.navy},${C.gold})`,borderRadius:8,display:"flex",alignItems:"center",justifyContent:"center",fontWeight:800,fontSize:18,color:C.white}}>M</div><div><div style={{fontSize:15,fontWeight:700,letterSpacing:2,color:C.navy,textTransform:"uppercase"}}>MissionBuilt</div><div style={{fontSize:10,color:C.gold,letterSpacing:3,textTransform:"uppercase",marginTop:-2}}>Deployments</div></div></div>
         <div style={{display:"flex",alignItems:"center",gap:16}}>
           <div style={{display:"flex",background:C.bg,borderRadius:8,overflow:"hidden",border:`1px solid ${C.border}`}}>
-            {["dispatch","linetech"].map(v=>(<button key={v} onClick={()=>setView(v)} style={{padding:"8px 16px",background:view===v?C.navy:"transparent",color:view===v?C.white:C.textDim,border:"none",cursor:"pointer",fontSize:13,fontWeight:600,display:"flex",alignItems:"center",gap:6}}><Icon name={v==="dispatch"?"grid":"user"} size={14} color={view===v?C.white:C.textDim}/>{v==="dispatch"?"Dispatch":"Line Tech"}</button>))}
+            {["dispatch","linetech"].map(v=>(<button key={v} onClick={()=>setView(v)} style={{padding:"8px 16px",background:view===v?C.navy:"transparent",color:view===v?C.white:C.textDim,border:"none",cursor:"pointer",fontSize:13,fontWeight:600,display:"flex",alignItems:"center",gap:6}}><Icon name={v==="dispatch"?"grid":"user"} size={14} color={view===v?C.white:C.textDim}/>{v==="dispatch"?"Dispatch":"Ramp Op"}</button>))}
           </div>
           <div style={{display:"flex",alignItems:"center",gap:6}}><div style={{width:8,height:8,borderRadius:"50%",background:C.green}}/><span style={{fontSize:12,color:C.green,fontWeight:600}}>LIVE</span></div>
         </div>
       </div>
       {view==="dispatch"?<DV/>:<LTV/>}
+      <FooterWatermark/>
       <CLM/><GPSM/><TowM/><QAPickerM/><ShiftM/><DispMsgM/><AssistAlertM/>{view==="linetech"&&<AssignmentPopup/>}
       {toast&&<div style={{position:"fixed",bottom:80,left:"50%",transform:"translateX(-50%)",background:C.green,color:C.white,padding:"10px 20px",borderRadius:10,fontSize:13,fontWeight:600,zIndex:300,boxShadow:"0 4px 20px rgba(0,0,0,0.15)",display:"flex",alignItems:"center",gap:8}}><Icon name="check" size={16} color={C.white}/>{toast}</div>}
+      {!splashDone&&<SplashScreen onDone={()=>setSplashDone(true)}/>}
     </div>);
 }
