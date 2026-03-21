@@ -531,18 +531,16 @@ export default function MissionBuiltOps(){
           <div style={{fontSize:11,fontWeight:700,textTransform:"uppercase",letterSpacing:1.5,color:C.navy,marginBottom:8}}>Services ({flight.services.length})</div>
           {flight.services.map(svc=>{const sT=SVC[svc.type];const as=svc.assignee?gt(svc.assignee):null;return(
             <div key={svc.id} style={{...cardS,background:svc.status==="assist"?C.redBg:C.white,border:`1px solid ${svc.status==="assist"?C.red+"40":C.border}`}}>
-              <div style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>
-                <div style={{display:"flex",alignItems:"center",gap:8,flex:1,minWidth:0}}>
-                  <div style={{width:28,height:28,borderRadius:6,background:`${sT.color}12`,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}><Icon name={sT.icon} size={14} color={sT.color}/></div>
-                  <div style={{flex:1,minWidth:0}}><div style={{fontSize:13,fontWeight:600,color:C.text,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{sT.label}</div><SD s={svc}/></div>
-                </div>
-                <div style={{display:"flex",alignItems:"center",gap:6,flexWrap:"wrap"}}>
-                  <LiveTimer startedAt={svc.startedAt} elapsed={svc.elapsed} status={svc.status} paused={svc.paused}/>
-                  <Drop value={svc.timeframe} onChange={v=>{if(v==="custom"){const t=prompt("Enter military time (e.g. 1430, 0800):");if(t&&/^\d{4}$/.test(t.trim())){upSvc(flight.id,svc.id,{timeframe:t.trim()});addLog(`Dispatch changed ${sT.label} timeframe → ${t.trim()}`)}}else{upSvc(flight.id,svc.id,{timeframe:v});addLog(`Dispatch changed ${sT.label} timeframe → ${gtl(v)}`)}}} options={[...TF_OPTS,...(svc.timeframe&&/^\d{4}$/.test(svc.timeframe)&&!TF_OPTS.find(o=>o.v===svc.timeframe)?[{v:svc.timeframe,l:svc.timeframe}]:[])]} style={{fontSize:10,minWidth:80}}/>
-                  <SB s={svc.status}/>
-                </div>
+              <div style={{display:"flex",alignItems:"center",gap:8}}>
+                <div style={{width:28,height:28,borderRadius:6,background:`${sT.color}12`,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}><Icon name={sT.icon} size={14} color={sT.color}/></div>
+                <div style={{flex:1,minWidth:0}}><div style={{fontSize:13,fontWeight:600,color:C.text,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{sT.label}</div><SD s={svc}/></div>
+                <SB s={svc.status}/>
               </div>
               <div style={{display:"flex",alignItems:"center",gap:6,marginTop:6,flexWrap:"wrap"}}>
+                <LiveTimer startedAt={svc.startedAt} elapsed={svc.elapsed} status={svc.status} paused={svc.paused}/>
+                <Drop value={svc.timeframe} onChange={v=>{if(v==="custom"){const t=prompt("Enter military time (e.g. 1430, 0800):");if(t&&/^\d{4}$/.test(t.trim())){upSvc(flight.id,svc.id,{timeframe:t.trim()});addLog(`Dispatch changed ${sT.label} timeframe → ${t.trim()}`)}}else{upSvc(flight.id,svc.id,{timeframe:v});addLog(`Dispatch changed ${sT.label} timeframe → ${gtl(v)}`)}}} options={[...TF_OPTS,...(svc.timeframe&&/^\d{4}$/.test(svc.timeframe)&&!TF_OPTS.find(o=>o.v===svc.timeframe)?[{v:svc.timeframe,l:svc.timeframe}]:[])]} style={{fontSize:10,minWidth:80}}/>
+              </div>
+              <div style={{display:"flex",alignItems:"center",gap:6,marginTop:4,flexWrap:"wrap"}}>
                 {as&&<span style={{...bdg(C.blueBg,C.blue),fontSize:10}}><div style={av2(C.navy)}>{as.ini}</div>{as.name}</span>}
                 {(()=>{const notif=notifications.find(n=>n.sId===svc.id&&n.dismissed&&n.response);if(!notif)return null;const rL={omw:"On My Way",started:"Started",busy:"Busy",need_assist:"Needs Assist",acknowledged:"Ack"};const rC={omw:C.blue,started:C.green,busy:C.orange,need_assist:C.red,acknowledged:C.textMuted};return <span style={bdg(rC[notif.response]+"18",rC[notif.response])}><span style={dt2(rC[notif.response])}/>{rL[notif.response]}</span>})()}
                 <Drop value={svc.assignee||""} onChange={v=>{if(svc.status==="pending"){claimS(flight.id,svc.id,v)}else{upSvc(flight.id,svc.id,{assignee:v});addLog(`Dispatch reassigned ${sT.label} ${flight.tail} → ${gt(v)?.name}`);sToast(`Reassigned → ${gt(v)?.name}`)}}} options={shiftData.filter(t=>t.onShift).map(t=>({v:t.id,l:t.name}))} placeholder="Assign" style={{fontSize:10,minWidth:90}}/>
