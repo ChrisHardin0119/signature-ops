@@ -461,7 +461,7 @@ export default function MissionBuiltOps(){
   // ═════════════════════════════════════════════════════════════════════════
   const DV=()=>(
     <div>
-      <div style={{display:"flex",gap:10,padding:"10px 24px",background:C.white,borderBottom:`1px solid ${C.border}`,flexWrap:"wrap",alignItems:"center"}}>
+      <div style={{display:"flex",gap:6,padding:"8px 10px",background:C.white,borderBottom:`1px solid ${C.border}`,flexWrap:"wrap",alignItems:"center"}}>
         {[{n:flights.length,l:"Aircraft",c:C.navy},{n:cbs(flights,"pending"),l:"Pending",c:C.textMuted},{n:cbs(flights,"in_progress")+cbs(flights,"claimed"),l:"Active",c:C.amber},{n:cbs(flights,"assist"),l:"Assist",c:C.red},{n:cbs(flights,"complete"),l:"Done",c:C.green}].map(s=>(
           <div key={s.l} style={{display:"flex",alignItems:"center",gap:6,padding:"5px 12px",borderRadius:8,background:s.n>0&&s.l==="Assist"?C.redBg:C.bg}}>
             <span style={{fontSize:18,fontWeight:700,color:s.c}}>{s.n}</span>
@@ -471,7 +471,7 @@ export default function MissionBuiltOps(){
         <button style={btSm(C.navyDeep,C.white)} onClick={()=>setGpsOpen(true)}><Icon name="mapPin" size={13} color={C.white}/>GPS</button>
         <button style={btSm(C.gold,C.white)} onClick={()=>setShiftOpen(true)}><Icon name="user" size={13} color={C.white}/>Shift</button>
         <button style={btSm(C.blue,C.white)} onClick={()=>setDispMsgOpen(true)}><Icon name="clipboard" size={13} color={C.white}/>Msg{messages.length>0?` (${messages.length})`:""}</button>
-        <div style={{position:"relative"}}><input placeholder="Search..." value={searchQ} onChange={e=>setSearchQ(e.target.value)} style={{...sl2,width:160,padding:"6px 10px 6px 28px",background:C.bg}}/><Icon name="search" size={13} color={C.textMuted} style={{position:"absolute",left:8,top:8}}/></div>
+        <div style={{position:"relative"}}><input placeholder="Search..." value={searchQ} onChange={e=>setSearchQ(e.target.value)} style={{...sl2,width:120,padding:"6px 10px 6px 28px",background:C.bg}}/><Icon name="search" size={13} color={C.textMuted} style={{position:"absolute",left:8,top:8}}/></div>
         <Drop value={filterSt} onChange={v=>setFilterSt(v)} options={[{v:"all",l:"All"},{v:"inbound",l:"Inbound"},{v:"on_ramp",l:"On Ramp"},{v:"departing",l:"Departing"},{v:"overnight",l:"Overnight"}]}/>
       </div>
       <div style={{display:"flex",height:"calc(100vh - 115px)"}}>
@@ -548,9 +548,9 @@ export default function MissionBuiltOps(){
   // RAMP OPERATOR VIEW
   // ═════════════════════════════════════════════════════════════════════════
   const LTV=()=>(
-    <div style={{maxWidth:480,margin:"0 auto",background:C.bg,minHeight:"100vh"}}>
-      <div style={{background:C.white,padding:"12px 16px",display:"flex",alignItems:"center",justifyContent:"space-between",borderBottom:`1px solid ${C.border}`,position:"sticky",top:0,zIndex:50}}>
-        <div><div style={{fontSize:14,fontWeight:700,color:C.navy,letterSpacing:1}}>MISSIONBUILT</div><div style={{fontSize:10,color:C.gold,letterSpacing:2}}>RAMP OPERATOR</div></div>
+    <div style={{maxWidth:480,margin:"0 auto",background:C.bg,minHeight:"100vh",width:"100%",boxSizing:"border-box"}}>
+      <div style={{background:C.white,padding:"8px 12px",display:"flex",alignItems:"center",justifyContent:"space-between",borderBottom:`1px solid ${C.border}`,position:"sticky",top:0,zIndex:50,gap:6}}>
+        <div style={{minWidth:0}}><div style={{fontSize:13,fontWeight:700,color:C.navy,letterSpacing:1}}>MISSIONBUILT</div><div style={{fontSize:9,color:C.gold,letterSpacing:2}}>RAMP OPERATOR</div></div>
         <div style={{display:"flex",alignItems:"center",gap:6}}>
           <button style={{...btSm(C.bg,C.navy),border:`1px solid ${C.border}`}} onClick={()=>setGpsOpen(true)}><Icon name="mapPin" size={12} color={C.navy}/></button>
           <Drop value={curTech} onChange={v=>setCurTech(v)} options={TECHS.map(t=>({v:t.id,l:t.name}))} style={{fontSize:11}}/>
@@ -797,14 +797,14 @@ export default function MissionBuiltOps(){
 
   // ═════════════════════════════════════════════════════════════════════════
   return (
-    <div style={{fontFamily:"'Inter','Segoe UI',system-ui,sans-serif",background:C.bg,color:C.text,minHeight:"100vh",fontSize:14}}>
-      <div style={{background:C.white,borderBottom:`1px solid ${C.border}`,padding:"10px 24px",display:"flex",alignItems:"center",justifyContent:"space-between",position:"sticky",top:0,zIndex:50}}>
-        <div style={{display:"flex",alignItems:"center",gap:12}}><div style={{width:36,height:36,background:`linear-gradient(135deg,${C.navy},${C.gold})`,borderRadius:8,display:"flex",alignItems:"center",justifyContent:"center",fontWeight:800,fontSize:18,color:C.white}}>M</div><div><div style={{fontSize:15,fontWeight:700,letterSpacing:2,color:C.navy,textTransform:"uppercase"}}>MissionBuilt</div><div style={{fontSize:10,color:C.gold,letterSpacing:3,textTransform:"uppercase",marginTop:-2}}>Deployments</div></div></div>
-        <div style={{display:"flex",alignItems:"center",gap:16}}>
-          <div style={{display:"flex",background:C.bg,borderRadius:8,overflow:"hidden",border:`1px solid ${C.border}`}}>
-            {["dispatch","linetech"].map(v=>(<button key={v} onClick={()=>setView(v)} style={{padding:"8px 16px",background:view===v?C.navy:"transparent",color:view===v?C.white:C.textDim,border:"none",cursor:"pointer",fontSize:13,fontWeight:600,display:"flex",alignItems:"center",gap:6}}><Icon name={v==="dispatch"?"grid":"user"} size={14} color={view===v?C.white:C.textDim}/>{v==="dispatch"?"Dispatch":"Ramp Op"}</button>))}
+    <div style={{fontFamily:"'Inter','Segoe UI',system-ui,sans-serif",background:C.bg,color:C.text,minHeight:"100vh",fontSize:14,overflowX:"hidden",maxWidth:"100vw"}}>
+      <div style={{background:C.white,borderBottom:`1px solid ${C.border}`,padding:"6px 10px",display:"flex",alignItems:"center",justifyContent:"space-between",position:"sticky",top:0,zIndex:50,gap:6,flexWrap:"wrap"}}>
+        <div style={{display:"flex",alignItems:"center",gap:8,minWidth:0}}><div style={{width:30,height:30,background:`linear-gradient(135deg,${C.navy},${C.gold})`,borderRadius:7,display:"flex",alignItems:"center",justifyContent:"center",fontWeight:800,fontSize:15,color:C.white,flexShrink:0}}>M</div><div style={{minWidth:0}}><div style={{fontSize:13,fontWeight:700,letterSpacing:1.5,color:C.navy,textTransform:"uppercase",whiteSpace:"nowrap"}}>MissionBuilt</div><div style={{fontSize:9,color:C.gold,letterSpacing:2,textTransform:"uppercase",marginTop:-2}}>Deployments</div></div></div>
+        <div style={{display:"flex",alignItems:"center",gap:8}}>
+          <div style={{display:"flex",background:C.bg,borderRadius:7,overflow:"hidden",border:`1px solid ${C.border}`}}>
+            {["dispatch","linetech"].map(v=>(<button key={v} onClick={()=>setView(v)} style={{padding:"6px 10px",background:view===v?C.navy:"transparent",color:view===v?C.white:C.textDim,border:"none",cursor:"pointer",fontSize:11,fontWeight:600,display:"flex",alignItems:"center",gap:4}}><Icon name={v==="dispatch"?"grid":"user"} size={12} color={view===v?C.white:C.textDim}/>{v==="dispatch"?"Dispatch":"Ramp Op"}</button>))}
           </div>
-          <div style={{display:"flex",alignItems:"center",gap:6}}><div style={{width:8,height:8,borderRadius:"50%",background:C.green}}/><span style={{fontSize:12,color:C.green,fontWeight:600}}>LIVE</span></div>
+          <div style={{display:"flex",alignItems:"center",gap:4}}><div style={{width:7,height:7,borderRadius:"50%",background:C.green}}/><span style={{fontSize:11,color:C.green,fontWeight:600}}>LIVE</span></div>
         </div>
       </div>
       {view==="dispatch"?DV():LTV()}
