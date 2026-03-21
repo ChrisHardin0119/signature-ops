@@ -507,7 +507,7 @@ export default function MissionBuiltOps(){
             </div>))}</div>}
         </div>
         {/* Detail Panel */}
-        {flight?(<div style={{flex:1,overflowY:"auto",overflowX:"hidden",padding:"12px 10px",paddingTop:!sidebarOpen?48:12,background:C.bg}}>
+        {flight?(<div style={{flex:1,overflowY:"auto",overflowX:"hidden",padding:"12px 10px",paddingTop:!sidebarOpen?48:12,paddingBottom:200,background:C.bg}}>
           <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:14,flexWrap:"wrap"}}>
             <span style={{fontSize:24,fontWeight:800,letterSpacing:2,color:C.text}}>{flight.tail}</span>
             <span style={bdg(FS[flight.status].bg,FS[flight.status].c)}><Icon name={FS[flight.status].i} size={12} color={FS[flight.status].c}/>{FS[flight.status].l}</span>
