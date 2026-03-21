@@ -31,9 +31,9 @@ const TF_OPTS=[{v:"arrival",l:"On Arrival"},{v:"departure",l:"Before Dep"},{v:"a
 const STATUS={pending:{bg:C.bg,text:C.textMuted,dot:C.textMuted,l:"Pending"},claimed:{bg:C.blueBg,text:C.blue,dot:C.blue,l:"Claimed"},in_progress:{bg:C.amberBg,text:C.amber,dot:C.amber,l:"In Progress"},paused:{bg:C.orangeBg,text:C.orange,dot:C.orange,l:"Paused"},assist:{bg:C.redBg,text:C.red,dot:C.red,l:"Needs Assist"},complete:{bg:C.greenBg,text:C.green,dot:C.green,l:"Complete"}};
 const FS={inbound:{l:"Inbound",c:C.blue,bg:C.blueBg,i:"planeIn"},on_ramp:{l:"On Ramp",c:C.green,bg:C.greenBg,i:"plane"},departing:{l:"Departing",c:C.amber,bg:C.amberBg,i:"planeOut"},overnight:{l:"Overnight",c:C.purple,bg:C.purpleBg,i:"hangar"}};
 
-const TECHS=[{id:"lt1",name:"Marcus R.",ini:"MR",zone:"North Ramp - Position 2"},{id:"lt2",name:"Jake T.",ini:"JT",zone:"Hangar 1 - Bay A"},{id:"lt3",name:"Devon S.",ini:"DS",zone:"South Ramp - Near Fuel Island"},{id:"lt4",name:"Brianna K.",ini:"BK",zone:"FBO Lobby / Terminal"},{id:"lt5",name:"Carlos M.",ini:"CM",zone:"Fuel Farm - Tank 3"}];
+const TECHS=[{id:"lt1",name:"Marcus R.",ini:"MR",zone:"North Ramp - Position 1"},{id:"lt2",name:"Jake T.",ini:"JT",zone:"Transient Parking - East"},{id:"lt3",name:"Devon S.",ini:"DS",zone:"North Ramp - Position 3"},{id:"lt4",name:"Brianna K.",ini:"BK",zone:"FBO Front Apron"},{id:"lt5",name:"Carlos M.",ini:"CM",zone:"South Ramp - Position 2"}];
 
-const ALL_LOCATIONS=["L11","L12","L13","L14","L15","L21","L22","L23","L24","L25","L31","L32","L33","L34","L35","Heavy","South Ramp","Piston Pocket","Property Line","Hangar 1","Hangar 2"];
+const ALL_LOCATIONS=["North Ramp 1","North Ramp 2","North Ramp 3","South Ramp 1","South Ramp 2","South Ramp 3","Main Apron A","Main Apron B","Main Apron C","Transient East","Transient West","Heavy Pad","FBO Front","Hangar 1","Hangar 2","Hangar 3"];
 
 const TOW_LOCATIONS=[
   {v:"north_ramp_1",l:"North Ramp - Position 1"},
@@ -59,7 +59,7 @@ const TOW_LOCATIONS=[
   {v:"hangar_3",l:"Hangar 3"},
 ];
 
-const fmtLoc=c=>{if(!c)return"—";if(c.startsWith("L")&&c.length===3)return`Line ${c[1]} Spot ${c[2]}`;return c};
+const fmtLoc=c=>c||"—";
 
 // ─── RAMP TASKS merged into QUICK_ACTIONS ─────────────────────────────────
 
@@ -68,21 +68,21 @@ const mkS=(id,type,detail,tf,st,as,ex={})=>({id,type,detail,timeframe:tf,status:
 ...ex});
 
 const makeFlights=()=>[
-  {id:"f1",tail:"N523CP",type:"Gulfstream G650",status:"inbound",eta:"1430",location:"L23",pilot:"Capt. Reynolds",pax:6,depDate:"21 MAR",depTime:"0800",onlineTime:"0745",loyalty:"Gold",notes:"VIP client — 3rd visit this month",hangarReq:true,hangarPriority:1,
-    services:[mkS("s1","fuel","750 gal, +FSII","arrival","pending",null,{fuelAmt:"750 gal",fsii:"+FSII"}),mkS("s2","lav","Dump & Fill — 3 gal back in","arrival","pending",null,{lavMode:"dump_fill",lavBackIn:"3"}),mkS("s3","gpu","GPU on at 1430","arrival","pending",null,{gpuTime:"1430"}),mkS("s4","water","Top off potable","tonight","pending",null),mkS("s5","ice","Ice + 6 waters + fruit tray","departure","pending",null),mkS("s6","hangar","Hangar 1 — overnight","tonight","pending",null),mkS("s37","marshal_in","Marshal to L23","arrival","pending",null),mkS("s38","terminal_ride","6 PAX to terminal","arrival","pending",null)]},
-  {id:"f2",tail:"N891TH",type:"Bombardier Global 7500",status:"on_ramp",eta:"1115",location:"L11",pilot:"Capt. Okonkwo",pax:4,depDate:"20 MAR",depTime:"1800",onlineTime:"1745",loyalty:"Platinum",notes:"Loyalty member — fuel discount",hangarReq:false,hangarPriority:0,
+  {id:"f1",tail:"N523CP",type:"Gulfstream G650",status:"inbound",eta:"1430",location:"North Ramp 2",pilot:"Capt. Reynolds",pax:6,depDate:"21 MAR",depTime:"0800",onlineTime:"0745",loyalty:"Contract",notes:"VIP client — 3rd visit this month",hangarReq:true,hangarPriority:1,
+    services:[mkS("s1","fuel","750 gal, +FSII","arrival","pending",null,{fuelAmt:"750 gal",fsii:"+FSII"}),mkS("s2","lav","Dump & Fill — 3 gal back in","arrival","pending",null,{lavMode:"dump_fill",lavBackIn:"3"}),mkS("s3","gpu","GPU on at 1430","arrival","pending",null,{gpuTime:"1430"}),mkS("s4","water","Top off potable","tonight","pending",null),mkS("s5","ice","Ice + 6 waters + fruit tray","departure","pending",null),mkS("s6","hangar","Hangar 1 — overnight","tonight","pending",null),mkS("s37","marshal_in","Marshal to North Ramp 2","arrival","pending",null),mkS("s38","terminal_ride","6 PAX to terminal","arrival","pending",null)]},
+  {id:"f2",tail:"N891TH",type:"Bombardier Global 7500",status:"on_ramp",eta:"1115",location:"North Ramp 1",pilot:"Capt. Okonkwo",pax:4,depDate:"20 MAR",depTime:"1800",onlineTime:"1745",loyalty:"Tenant",notes:"Contract client — fuel discount",hangarReq:false,hangarPriority:0,
     services:[mkS("s7","fuel","Top Off, +FSII","asap","in_progress","lt1",{fuelAmt:"Top Off",fsii:"+FSII"}),mkS("s8","lav","Dump only","arrival","complete","lt3",{lavMode:"dump",lavBackIn:null}),mkS("s9","coffee","Fresh coffee to cabin","asap","claimed","lt4"),mkS("s10","wash","Windshield wash","before_1800","pending",null),mkS("s11","newspaper","WSJ, FT, local","departure","pending",null)]},
-  {id:"f3",tail:"N456WR",type:"Cessna Citation X",status:"departing",eta:"1200",location:"L35",pilot:"Capt. Walsh",pax:2,depDate:"20 MAR",depTime:"1600",onlineTime:"1545",loyalty:"Silver",notes:"Depart ASAP — crew in lounge",hangarReq:false,hangarPriority:0,
-    services:[mkS("s12","fuel","Panel Set, -FSII","asap","complete","lt2",{fuelAmt:"Panel Set",fsii:"-FSII"}),mkS("s13","lav","Dump & Fill — 1 gal","departure","complete","lt3",{lavMode:"dump_fill",lavBackIn:"1"}),mkS("s14","tow","Tow Hangar 2 → L35","asap","in_progress","lt5"),mkS("s39","marshal_out","Marshal out","departure","pending",null),mkS("s40","terminal_ride","2 PAX from terminal","departure","complete","lt4")]},
-  {id:"f4",tail:"N172KL",type:"Dassault Falcon 8X",status:"inbound",eta:"1545",location:"L21",pilot:"Capt. Dubois",pax:8,depDate:"23 MAR",depTime:"1000",onlineTime:"0945",loyalty:"Gold",notes:"International — customs",hangarReq:true,hangarPriority:2,
-    services:[mkS("s15","fuel","900 gal, +FSII","arrival","pending",null,{fuelAmt:"900 gal",fsii:"+FSII"}),mkS("s16","lav","Dump & Fill — 4 gal","arrival","pending",null,{lavMode:"dump_fill",lavBackIn:"4"}),mkS("s17","gpu","GPU 1545 — APU issue","arrival","pending",null,{gpuTime:"1545"}),mkS("s18","water","Full potable","arrival","pending",null),mkS("s19","ice","Ice, 8 waters, snacks","tonight","pending",null),mkS("s20","coffee","Espresso","tonight","pending",null),mkS("s21","hangar","Hangar 1 — 3 nights","tonight","pending",null),mkS("s41","marshal_in","Marshal to L21","arrival","pending",null),mkS("s42","terminal_ride","8 PAX — customs","arrival","pending",null)]},
+  {id:"f3",tail:"N456WR",type:"Cessna Citation X",status:"departing",eta:"1200",location:"South Ramp 2",pilot:"Capt. Walsh",pax:2,depDate:"20 MAR",depTime:"1600",onlineTime:"1545",loyalty:"Transient",notes:"Depart ASAP — crew in lounge",hangarReq:false,hangarPriority:0,
+    services:[mkS("s12","fuel","Panel Set, -FSII","asap","complete","lt2",{fuelAmt:"Panel Set",fsii:"-FSII"}),mkS("s13","lav","Dump & Fill — 1 gal","departure","complete","lt3",{lavMode:"dump_fill",lavBackIn:"1"}),mkS("s14","tow","Tow Hangar 2 → South Ramp 2","asap","in_progress","lt5"),mkS("s39","marshal_out","Marshal out","departure","pending",null),mkS("s40","terminal_ride","2 PAX from terminal","departure","complete","lt4")]},
+  {id:"f4",tail:"N172KL",type:"Dassault Falcon 8X",status:"inbound",eta:"1545",location:"Main Apron A",pilot:"Capt. Dubois",pax:8,depDate:"23 MAR",depTime:"1000",onlineTime:"0945",loyalty:"Contract",notes:"International — customs",hangarReq:true,hangarPriority:2,
+    services:[mkS("s15","fuel","900 gal, +FSII","arrival","pending",null,{fuelAmt:"900 gal",fsii:"+FSII"}),mkS("s16","lav","Dump & Fill — 4 gal","arrival","pending",null,{lavMode:"dump_fill",lavBackIn:"4"}),mkS("s17","gpu","GPU 1545 — APU issue","arrival","pending",null,{gpuTime:"1545"}),mkS("s18","water","Full potable","arrival","pending",null),mkS("s19","ice","Ice, 8 waters, snacks","tonight","pending",null),mkS("s20","coffee","Espresso","tonight","pending",null),mkS("s21","hangar","Hangar 1 — 3 nights","tonight","pending",null),mkS("s41","marshal_in","Marshal to Main Apron A","arrival","pending",null),mkS("s42","terminal_ride","8 PAX — customs","arrival","pending",null)]},
   {id:"f5",tail:"N334JP",type:"Embraer Phenom 300",status:"overnight",eta:"0930",location:"Hangar 2",pilot:"Capt. Park",pax:3,depDate:"22 MAR",depTime:"1100",onlineTime:"1045",loyalty:"None",notes:"Extended stay",hangarReq:false,hangarPriority:0,
     services:[mkS("s22","fuel","Top Off, -FSII","before_1800","claimed","lt2",{fuelAmt:"Top Off",fsii:"-FSII"}),mkS("s23","hangar","Hangar 2 — extended","no_rush","complete","lt1"),mkS("s24","wash","Full wash","before_2000","pending",null)]},
-  {id:"f6",tail:"N778AM",type:"Pilatus PC-24",status:"departing",eta:"1700",location:"L32",pilot:"Capt. Mendez",pax:2,depDate:"20 MAR",depTime:"1730",onlineTime:"1715",loyalty:"Gold",notes:"Quick turn — 45 min max",hangarReq:false,hangarPriority:0,
+  {id:"f6",tail:"N778AM",type:"Pilatus PC-24",status:"departing",eta:"1700",location:"South Ramp 1",pilot:"Capt. Mendez",pax:2,depDate:"20 MAR",depTime:"1730",onlineTime:"1715",loyalty:"Contract",notes:"Quick turn — 45 min max",hangarReq:false,hangarPriority:0,
     services:[mkS("s25","fuel","350 gal, +FSII","asap","in_progress","lt5",{fuelAmt:"350 gal",fsii:"+FSII"}),mkS("s26","lav","Dump only — if time","departure","pending",null,{lavMode:"dump",lavBackIn:null}),mkS("s27","ice","2 bags ice + waters","asap","claimed","lt4"),mkS("s43","marshal_out","Marshal out","departure","pending",null)]},
-  {id:"f7",tail:"N205RC",type:"Hawker 800XP",status:"inbound",eta:"1615",location:"Heavy",pilot:"Capt. Chen",pax:5,depDate:"21 MAR",depTime:"1400",onlineTime:"1345",loyalty:"Silver",notes:"First visit — great impression",hangarReq:true,hangarPriority:3,
-    services:[mkS("s28","fuel","600 gal, -FSII","arrival","pending",null,{fuelAmt:"600 gal",fsii:"-FSII"}),mkS("s29","lav","Dump & Fill — 2 gal","arrival","pending",null,{lavMode:"dump_fill",lavBackIn:"2"}),mkS("s30","gpu","GPU 1615","arrival","pending",null,{gpuTime:"1615"}),mkS("s31","coffee","Coffee + snacks","arrival","pending",null),mkS("s32","wash","Windshield wash","tonight","pending",null),mkS("s44","marshal_in","Marshal to Heavy","arrival","pending",null),mkS("s45","terminal_ride","5 PAX to terminal","arrival","pending",null)]},
-  {id:"f8",tail:"N610BV",type:"Challenger 350",status:"on_ramp",eta:"1245",location:"L14",pilot:"Capt. Brooks",pax:6,depDate:"21 MAR",depTime:"0900",onlineTime:"0845",loyalty:"Platinum",notes:"Resident Premier — home pricing",hangarReq:true,hangarPriority:4,
+  {id:"f7",tail:"N205RC",type:"Hawker 800XP",status:"inbound",eta:"1615",location:"Heavy Pad",pilot:"Capt. Chen",pax:5,depDate:"21 MAR",depTime:"1400",onlineTime:"1345",loyalty:"Transient",notes:"First visit — great impression",hangarReq:true,hangarPriority:3,
+    services:[mkS("s28","fuel","600 gal, -FSII","arrival","pending",null,{fuelAmt:"600 gal",fsii:"-FSII"}),mkS("s29","lav","Dump & Fill — 2 gal","arrival","pending",null,{lavMode:"dump_fill",lavBackIn:"2"}),mkS("s30","gpu","GPU 1615","arrival","pending",null,{gpuTime:"1615"}),mkS("s31","coffee","Coffee + snacks","arrival","pending",null),mkS("s32","wash","Windshield wash","tonight","pending",null),mkS("s44","marshal_in","Marshal to Heavy Pad","arrival","pending",null),mkS("s45","terminal_ride","5 PAX to terminal","arrival","pending",null)]},
+  {id:"f8",tail:"N610BV",type:"Challenger 350",status:"on_ramp",eta:"1245",location:"North Ramp 3",pilot:"Capt. Brooks",pax:6,depDate:"21 MAR",depTime:"0900",onlineTime:"0845",loyalty:"Tenant",notes:"Based tenant — home pricing",hangarReq:true,hangarPriority:4,
     services:[mkS("s33","fuel","Top Off, +FSII — Resident","before_1800","pending",null,{fuelAmt:"Top Off",fsii:"+FSII"}),mkS("s34","lav","Dump only","asap","complete","lt1",{lavMode:"dump",lavBackIn:null}),mkS("s35","water","Potable top off","before_1800","in_progress","lt3"),mkS("s36","hangar","Hangar 2 — overnight","tonight","pending",null),mkS("s46","newspaper","WSJ + USA Today","departure","pending",null)]},
 ];
 
@@ -273,6 +273,8 @@ export default function MissionBuiltOps(){
   const[msgText,setMsgText]=useState("");
   const[shiftData,setShiftData]=useState(TECHS.map(t=>({...t,onShift:true,startTime:"0600",endTime:"1800"})));
   const[shiftOpen,setShiftOpen]=useState(false);
+  const[svcNotes,setSvcNotes]=useState({});
+  const[noteViewSvc,setNoteViewSvc]=useState(null);
 
   // Tow form state
   const[towAircraft,setTowAircraft]=useState("");
@@ -290,10 +292,10 @@ export default function MissionBuiltOps(){
   const[log,setLog]=useState([
     {t:"1422",x:"Marcus R. started fuel N891TH — Top Off +FSII"},
     {t:"1418",x:"Devon S. completed lav N891TH — Dump only"},
-    {t:"1410",x:"Carlos M. began tow N456WR from Hangar 2"},
+    {t:"1410",x:"Carlos M. began tow N456WR from Hangar 2 to South Ramp 2"},
     {t:"1355",x:"Jake T. completed fuel N456WR — Panel Set -FSII"},
     {t:"1342",x:"Brianna K. claimed coffee N891TH"},
-    {t:"1330",x:"Front desk added N523CP — ETA 1430, L23"},
+    {t:"1330",x:"Front desk added N523CP — ETA 1430, North Ramp 2"},
   ]);
 
   const sToast=useCallback(m=>{setToast(m);setTimeout(()=>setToast(null),2500)},[]);
@@ -340,7 +342,7 @@ export default function MissionBuiltOps(){
   const CLM=()=>null;
 
   // ─── GPS MODAL ────────────────────────────────────────────────────────
-  const GPSM=()=>{if(!gpsOpen)return null;const pos=TECHS.map(t=>{const qa=activeQAs.find(a=>a.tech===t.id);const svcTask=(()=>{for(const f of flights){const s=f.services.find(sv=>sv.assignee===t.id&&["in_progress","paused"].includes(sv.status));if(s)return`${SVC[s.type]?.label} — ${f.tail}`}return null})();return{...t,active:!!svcTask||!!qa,task:svcTask||qa?.label+" — "+(qa?.tail||"")||"Available"}});return (
+  const GPSM=()=>{if(!gpsOpen)return null;const pos=TECHS.map(t=>{const qa=activeQAs.find(a=>a.tech===t.id);const svcTask=(()=>{for(const f of flights){const s=f.services.find(sv=>sv.assignee===t.id&&["in_progress","paused"].includes(sv.status));if(s)return`${SVC[s.type]?.label} — ${f.tail}`}return null})();return{...t,active:!!svcTask||!!qa,task:svcTask||(qa?qa.label+" — "+(qa.tail||""):"Available")}});return (
     <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.5)",zIndex:200,display:"flex",alignItems:"center",justifyContent:"center",padding:16}}>
       <div style={{background:C.white,borderRadius:16,maxWidth:420,width:"100%",boxShadow:"0 20px 60px rgba(0,0,0,0.3)"}}>
         <div style={{padding:"14px 20px",borderBottom:`1px solid ${C.border}`,display:"flex",justifyContent:"space-between"}}>
@@ -504,7 +506,7 @@ export default function MissionBuiltOps(){
             </div>))}</div>}
         </div>
         {/* Detail Panel */}
-        {flight?(<div style={{flex:1,overflowY:"auto",padding:18,background:C.bg}}>
+        {flight?(<div style={{flex:1,overflowY:"auto",padding:18,paddingTop:!sidebarOpen?48:18,background:C.bg}}>
           <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:14,flexWrap:"wrap"}}>
             <span style={{fontSize:24,fontWeight:800,letterSpacing:2,color:C.text}}>{flight.tail}</span>
             <span style={bdg(FS[flight.status].bg,FS[flight.status].c)}><Icon name={FS[flight.status].i} size={12} color={FS[flight.status].c}/>{FS[flight.status].l}</span>
@@ -512,7 +514,7 @@ export default function MissionBuiltOps(){
             <span style={{fontSize:12,color:C.textDim}}>{flight.type}</span>
           </div>
           <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit, minmax(110px, 1fr))",gap:8,marginBottom:14}}>
-            {[{l:"Location",v:`${fmtLoc(flight.location)} (${flight.location})`},{l:flight.status==="inbound"?"ETA":"ARR",v:flight.eta},{l:"Pilot",v:flight.pilot},{l:"PAX",v:String(flight.pax)},{l:"Dep",v:`${flight.depDate} ${flight.depTime}`},{l:"Online",v:flight.onlineTime||"—"}].map(c=>(
+            {[{l:"Location",v:fmtLoc(flight.location)},{l:flight.status==="inbound"?"ETA":"ARR",v:flight.eta},{l:"Pilot",v:flight.pilot},{l:"PAX",v:String(flight.pax)},{l:"Dep",v:`${flight.depDate} ${flight.depTime}`},{l:"Online",v:flight.onlineTime||"—"}].map(c=>(
               <div key={c.l} style={{background:C.white,borderRadius:8,padding:"7px 10px",border:`1px solid ${C.border}`}}><div style={{fontSize:9,textTransform:"uppercase",letterSpacing:1,color:C.textMuted}}>{c.l}</div><div style={{fontSize:13,fontWeight:600,color:C.text}}>{c.v}</div></div>))}
           </div>
           {flight.notes&&<div style={{background:C.goldBg,borderRadius:8,padding:"7px 12px",border:`1px solid ${C.gold}30`,marginBottom:14}}><span style={{fontSize:10,textTransform:"uppercase",letterSpacing:1,color:C.gold,fontWeight:700}}>Notes </span><span style={{fontSize:12,color:C.gold}}>{flight.notes}</span></div>}
@@ -529,9 +531,11 @@ export default function MissionBuiltOps(){
               </div>
               <div style={{display:"flex",alignItems:"center",gap:6,marginTop:6,flexWrap:"wrap"}}>
                 {as&&<span style={{...bdg(C.blueBg,C.blue),fontSize:10}}><div style={av2(C.navy)}>{as.ini}</div>{as.name}</span>}
+                {(()=>{const notif=notifications.find(n=>n.sId===svc.id&&n.dismissed&&n.response);if(!notif)return null;const rL={omw:"On My Way",started:"Started",busy:"Busy",need_assist:"Needs Assist",acknowledged:"Ack"};const rC={omw:C.blue,started:C.green,busy:C.orange,need_assist:C.red,acknowledged:C.textMuted};return <span style={bdg(rC[notif.response]+"18",rC[notif.response])}><span style={dt2(rC[notif.response])}/>{rL[notif.response]}</span>})()}
                 <Drop value={svc.assignee||""} onChange={v=>{if(svc.status==="pending"){claimS(flight.id,svc.id,v)}else{upSvc(flight.id,svc.id,{assignee:v});addLog(`Dispatch reassigned ${sT.label} ${flight.tail} → ${gt(v)?.name}`);sToast(`Reassigned → ${gt(v)?.name}`)}}} options={shiftData.filter(t=>t.onShift).map(t=>({v:t.id,l:t.name}))} placeholder="Assign" style={{fontSize:10,minWidth:90}}/>
                 {svc.status!=="complete"&&<button style={btSm(C.green,C.white)} onClick={()=>{const el=svc.startedAt?svc.elapsed+Math.floor((Date.now()-svc.startedAt)/1000):svc.elapsed;upSvc(flight.id,svc.id,{status:"complete",elapsed:el,startedAt:null,paused:false});addLog(`Dispatch force-completed ${sT.label} on ${flight.tail}`);sToast("Force completed")}}><Icon name="check" size={11} color={C.white}/>Complete</button>}
                 <button style={btSm(C.red,C.white)} onClick={()=>{setFlights(p=>p.map(f=>f.id===flight.id?{...f,services:f.services.filter(s=>s.id!==svc.id)}:f));addLog(`Dispatch removed ${sT.label} from ${flight.tail}`);sToast("Service removed")}}><Icon name="x" size={11} color={C.white}/>Remove</button>
+                {svcNotes[svc.id]?.length>0&&<button onClick={()=>setNoteViewSvc(svc.id)} style={{position:"relative",...btSm(C.purple,C.white)}}><Icon name="clipboard" size={11} color={C.white}/>Notes ({svcNotes[svc.id].length}){svcNotes[svc.id].some(n=>!n.read)&&<span style={{position:"absolute",top:-4,right:-4,width:16,height:16,borderRadius:"50%",background:C.red,color:C.white,fontSize:9,fontWeight:800,display:"flex",alignItems:"center",justifyContent:"center",animation:"notePulse 1s ease-in-out infinite"}}>!</span>}</button>}
               </div>
             </div>)})}
 
@@ -586,6 +590,7 @@ export default function MissionBuiltOps(){
               <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",flexWrap:"wrap",gap:4}}>
                 <span style={chp2}>{gtl(tk.timeframe)}</span>
                 <div style={{display:"flex",gap:5,flexWrap:"wrap"}}>
+                  <button style={btSm(C.purple,C.white)} onClick={()=>{const note=prompt("Write a note for dispatch:");if(note&&note.trim()){const now=new Date();const t=`${String(now.getHours()).padStart(2,"0")}${String(now.getMinutes()).padStart(2,"0")}`;setSvcNotes(p=>({...p,[tk.id]:[...(p[tk.id]||[]),{from:curTech,text:note.trim(),time:t,read:false}]}));addLog(`${gt(curTech).name} note on ${SVC[tk.type]?.label} ${tk.tail}`);sToast("Note sent to dispatch")}}}><Icon name="clipboard" size={11} color={C.white}/>Note</button>
                   {tk.status==="pending"&&<button style={bt(C.blue,C.white)} onClick={()=>claimS(tk.fId,tk.id)}>Claim</button>}
                   {tk.status==="claimed"&&mine&&<button style={bt(C.amber,C.white)} onClick={()=>startS(tk.fId,tk.id)}><Icon name="play" size={12} color={C.white}/>Start</button>}
                   {tk.status==="in_progress"&&mine&&(()=>{const ckItems=CHECKLISTS[tk.type]||[];const ckDone=ckItems.length===0||ckItems.every((_,i)=>tk.checksDone.includes(i));return <><button style={bt(C.orange,C.white)} onClick={()=>pauseS(tk.fId,tk.id)}><Icon name="pause" size={12} color={C.white}/></button><button style={bt(C.red,C.white)} onClick={()=>assistS(tk.fId,tk.id)}><Icon name="helpCircle" size={12} color={C.white}/></button><button disabled={!ckDone} style={{...bt(ckDone?C.green:"#ccc",C.white),opacity:ckDone?1:.5,cursor:ckDone?"pointer":"not-allowed"}} onClick={()=>completeS(tk.fId,tk.id)}><Icon name="check" size={12} color={C.white}/>Done</button></>})()}
@@ -793,6 +798,21 @@ export default function MissionBuiltOps(){
       </div>
     </div>)};
 
+  // ─── NOTE VIEW MODAL (dispatch reads ramp notes) ────────────────────
+  const NoteViewM=()=>{if(!noteViewSvc)return null;const notes=svcNotes[noteViewSvc]||[];return(
+    <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.5)",zIndex:200,display:"flex",alignItems:"center",justifyContent:"center",padding:16}} onClick={()=>{setSvcNotes(p=>{const up={...p};if(up[noteViewSvc])up[noteViewSvc]=up[noteViewSvc].map(n=>({...n,read:true}));return up});setNoteViewSvc(null)}}>
+      <div onClick={e=>e.stopPropagation()} style={{background:C.white,borderRadius:16,maxWidth:360,width:"100%",boxShadow:"0 20px 60px rgba(0,0,0,0.3)"}}>
+        <div style={{padding:"14px 20px",borderBottom:`1px solid ${C.border}`,display:"flex",justifyContent:"space-between",alignItems:"center",background:C.purple}}>
+          <div style={{fontSize:15,fontWeight:700,color:C.white,display:"flex",alignItems:"center",gap:8}}><Icon name="clipboard" size={16} color={C.white}/>Ramp Notes</div>
+          <button onClick={()=>{setSvcNotes(p=>{const up={...p};if(up[noteViewSvc])up[noteViewSvc]=up[noteViewSvc].map(n=>({...n,read:true}));return up});setNoteViewSvc(null)}} style={{background:"none",border:"none",cursor:"pointer"}}><Icon name="x" size={20} color={C.white}/></button>
+        </div>
+        <div style={{padding:"12px 20px",maxHeight:300,overflowY:"auto"}}>
+          {notes.length===0&&<div style={{textAlign:"center",color:C.textMuted,padding:20}}>No notes</div>}
+          {notes.map((n,i)=>(<div key={i} style={{...cardS,borderLeft:`3px solid ${C.purple}`}}><div style={{display:"flex",justifyContent:"space-between",marginBottom:4}}><span style={{fontSize:11,fontWeight:700,color:C.purple}}>{gt(n.from)?.name||n.from}</span><span style={{fontSize:9,color:C.textMuted,fontFamily:"monospace"}}>{n.time}</span></div><div style={{fontSize:12,color:C.text}}>{n.text}</div></div>))}
+        </div>
+      </div>
+    </div>)};
+
   // ─── PERSISTENT ASSIGNMENT BANNER (shows below header when popup dismissed but tasks not started) ──
   const pendingAssigns=notifications.filter(n=>n.forTech===curTech&&n.dismissed&&n.response!=="started");
   const AssignmentBanner=()=>{if(pendingAssigns.length===0)return null;return (
@@ -817,9 +837,9 @@ export default function MissionBuiltOps(){
       </div>
       {view==="dispatch"?DV():LTV()}
       <PersistentWatermark bottomOffset={view==="linetech"?46:0}/>
-      {CLM()}{GPSM()}{TowM()}{QAPickerM()}{ShiftM()}{DispMsgM()}{AssistAlertM()}{view==="linetech"&&AssignmentPopup()}
+      {CLM()}{GPSM()}{TowM()}{QAPickerM()}{ShiftM()}{DispMsgM()}{NoteViewM()}{AssistAlertM()}{view==="linetech"&&AssignmentPopup()}
       {toast&&<div style={{position:"fixed",bottom:80,left:"50%",transform:"translateX(-50%)",background:C.green,color:C.white,padding:"10px 20px",borderRadius:10,fontSize:13,fontWeight:600,zIndex:300,boxShadow:"0 4px 20px rgba(0,0,0,0.15)",display:"flex",alignItems:"center",gap:8}}><Icon name="check" size={16} color={C.white}/>{toast}</div>}
       {!splashDone&&<SplashScreen onDone={()=>setSplashDone(true)}/>}
-      <style>{`@media(max-width:768px){.sb-backdrop{display:block!important}}`}</style>
+      <style>{`@media(max-width:768px){.sb-backdrop{display:block!important}}@keyframes notePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.3)}}`}</style>
     </div>);
 }
